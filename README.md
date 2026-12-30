@@ -10,7 +10,7 @@ Træningsapp på dansk til to profiler. Appen gemmer på telefonen og synkronise
 - `sw.js`: gør, at appen kan åbnes uden net
 - `konfiguration.js`: databasens adresse og offentlige nøgle
 - `database/opsaetning.sql` og derefter `database/overland.sql`: køres i Supabase under SQL Editor
-- `database/kost.sql` og `database/kost/index.ts` (Edge Function `kost`, uden JWT-tjek): kalorier og protein fra en genvej på iPhonen
+- `mad.js`, `mad.css` og `skan/`: kalorier og protein med stregkodescanner. `skan/` er zxing-wasm 3.1.9 (MIT). Varer slås op i Open Food Facts (ODbL)
 - `database/overland/index.ts`: Supabase Edge Function `overland` (uden JWT-tjek), som modtager ture fra appen Overland
 
 Koder sættes i Supabase under SQL Editor (mindst 8 tegn), aldrig i en fil her:

@@ -82,7 +82,7 @@ begin
   if w is null then return jsonb_build_object('fejl', 'noegle'); end if;
   if jsonb_typeof(a) <> 'array' or jsonb_array_length(a) > 200 or length(a::text) > 2000000
     or exists(select 1 from jsonb_array_elements(a) x where jsonb_typeof(x) <> 'array'
-      or coalesce(x->>0, '') not in ('exercises','days','programs','plans','body','prefs','runs')
+      or coalesce(x->>0, '') not in ('exercises','days','programs','plans','body','prefs','runs','mad','varer')
       or coalesce(x->>1, '') !~ '^[A-Za-z0-9_-]{1,80}$'
       or coalesce(jsonb_typeof(x->2), 'null') not in ('object','null'))
     or (select count(*) from app.docs where profil = w) > 20000

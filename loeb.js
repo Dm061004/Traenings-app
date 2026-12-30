@@ -21,7 +21,13 @@ let tur=null,vagt=null,laas=null,ur=0,sidstGemt=0,sidsteFix=0,foelg=true,gps={k:
 const iGang=()=>!!tur?.fra,sek=()=>tur?tur.foer+(tur.fra?(Date.now()-tur.fra)/1000:0):0;
 const husk=()=>{if(!tur)return;tur.set=Date.now();sidstGemt=tur.set;try{LS.setItem(NK,JSON.stringify(tur))}catch{toast('Telefonen er løbet tør for plads. Afslut turen, så den bliver gemt.')}};
 const glem=()=>{tur=null;LS.removeItem(NK)};
-async function vaagen(){if(!iGang()||document.hidden||laas)return;try{laas=await navigator.wakeLock.request('screen');laas.addEventListener('release',()=>{laas=null;tegnNu()})}catch{laas=null}tegnNu()}
+async function vaagen(){if(!iGang()||document.hidden||laas||klar())return;try{laas=await navigator.wakeLock.request('screen');laas.addEventListener('release',()=>{laas=null;tegnNu()})}catch{laas=null}tegnNu()}
+/* med Overland må telefonen låses: egne punkter (log) og Overlands punkter (op) lægges sammen til én rute */
+const OVK='tl:ov:',forbundet=p=>!!LS.getItem(OVK+p),klar=()=>!!tur?.ov&&!!tur.op.length&&Date.now()-tur.op[tur.op.length-1][0]<60000;
+function regn(t){const O=t.op.filter(p=>p[3]>=0&&p[3]<=40),X=[...O];let j=0;for(const p of t.log){while(j<O.length&&O[j][0]<p[0]-6000)j++;if(!(j<O.length&&O[j][0]<=p[0]+6000))X.push(p)}X.sort((a,b)=>a[0]-b[0]);
+ t.dele=[];t.hul=0;let foer=0,m=0,k=0;for(const[fra,til]of[...t.iv,...(t.fra?[[t.fra,Infinity]]:[])]){const d=[];let sidst=0;while(k<X.length&&X[k][0]<fra)k++;for(;k<X.length&&X[k][0]<=til;k++){const[ms,a,b,n]=X[k],s=foer+(ms-fra)/1000,q=d[d.length-1];if(!q){d.push([a,b,s,m]);sidst=ms;continue}const v=afst(q,[a,b]);
+   if(ms-sidst>30000&&v>50)t.hul+=Math.round((ms-sidst)/1000);sidst=ms;if(v>=Math.max(5,Math.min(n*.6,14))&&s>q[2]&&v/(s-q[2])<=SL[t.slags].max){m=Math.round((m+v)*10)/10;d.push([a,b,s,m])}}t.dele.push(d);foer+=(til-fra)/1000}
+ if(!t.dele.length)t.dele=[[]]}
 const sov=()=>{laas?.release?.().catch(()=>{});laas=null};
 function lyt(){if(vagt!==null)return;if(!navigator.geolocation){gps={k:'fejl',t:'Telefonen kan ikke finde din placering.'};return tegnNu()}
  gps={k:'',t:'Finder din placering …'};vagt=navigator.geolocation.watchPosition(fix,e=>{gps=e.code===1?{k:'fejl',t:'Appen må ikke se din placering. Giv lov i telefonens indstillinger, og prøv igen.'}:{k:'svag',t:'Leder efter GPS. Gå ud, hvor der er frit udsyn til himlen.'};if(e.code===1&&vagt!==null){navigator.geolocation.clearWatch(vagt);vagt=null}tegnNu()},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
@@ -29,7 +35,8 @@ const stopLyt=()=>{if(vagt!==null)navigator.geolocation.clearWatch(vagt);vagt=nu
 function fix(g){if(!tur)return;const{latitude:a,longitude:b,accuracy:n}=g.coords,p=[+a.toFixed(6),+b.toFixed(6)];
  gps=n<=20?{k:'god',t:'Godt GPS-signal'}:n<=40?{k:'svag',t:'Svagt GPS-signal'}:{k:'svag',t:'GPS-signalet er for svagt til at måle'};
  if(n<=100)her=p;
- if(iGang()&&n<=40){const nu=Date.now(),del=tur.dele[tur.dele.length-1],q=del[del.length-1],s=sek();
+ if(tur.ov){if(iGang()&&n<=40){tur.log.push([Date.now(),...p,Math.round(n)]);regn(tur);sidsteFix=Date.now();if(Date.now()-sidstGemt>4000)husk()}}
+ else if(iGang()&&n<=40){const nu=Date.now(),del=tur.dele[tur.dele.length-1],q=del[del.length-1],s=sek();
   if(!q){const f=flad(tur).pop();del.push([...p,s,f?f[3]:0]);sidsteFix=nu;husk()}
   else{const m=afst(q,p),dt=s-q[2],hul=(nu-sidsteFix)/1000;if(hul>30&&m>50)tur.hul=(tur.hul||0)+Math.round(hul);
    /* små udsving tæller ikke, og spring, der er hurtigere end muligt, bliver kasseret */
@@ -41,9 +48,9 @@ const meter=()=>{const P=tur?flad(tur):[];return P.length?P[P.length-1][3]:0};
 /* tempo nu: de seneste 30 sekunder */
 const tempoNu=()=>{const P=tur.dele[tur.dele.length-1],s=sek();if(!iGang()||P.length<2||s-P[P.length-1][2]>15)return'–';const n=P.length-1;let i=n;while(i>0&&P[n][2]-P[i][2]<30)i--;return fart(tur.slags,P[n][3]-P[i][3],P[n][2]-P[i][2])};
 function begynd(){if(tur)return location.hash='loebnu';if(!A.ready())return toast('Dine data er ikke hentet endnu. Prøv igen om lidt.');
- tur={pid:A.pid(),slags,t0:Date.now(),foer:0,fra:Date.now(),dele:[[]]};her=null;foelg=true;sidsteFix=Date.now();husk();lyt();vaagen();location.hash='loebnu'}
-function pause(){if(!iGang())return;tur.foer=sek();tur.fra=0;husk();stopLyt();sov();gps={k:'',t:'Turen er på pause'};tegnNu()}
-function videre(){if(!tur||tur.fra)return;tur.fra=Date.now();if(tur.dele[tur.dele.length-1].length)tur.dele.push([]);sidsteFix=Date.now();husk();lyt();vaagen();tegnNu()}
+ tur={pid:A.pid(),slags,t0:Date.now(),foer:0,fra:Date.now(),dele:[[]],...(forbundet(A.pid())?{ov:1,log:[],op:[],iv:[]}:{})};her=null;foelg=true;sidsteFix=Date.now();husk();lyt();vaagen();spoerg();location.hash='loebnu'}
+function pause(){if(!iGang())return;tur.foer=sek();if(tur.ov)tur.iv.push([tur.fra,Date.now()]);tur.fra=0;husk();stopLyt();sov();gps={k:'',t:'Turen er på pause'};tegnNu()}
+function videre(){if(!tur||tur.fra||tur.slutter)return;delete tur.slut;tur.fra=Date.now();if(!tur.ov&&tur.dele[tur.dele.length-1].length)tur.dele.push([]);sidsteFix=Date.now();husk();lyt();vaagen();spoerg();tegnNu()}
 /* måling til gemt tur */
 function byg(t,s){const P=flad(t),m=P.length?P[P.length-1][3]:0,splits=[],b={};let f=0;for(let k=1;k*1000<=m;k++){const e=vedM(P,k*1000);splits.push(Math.round(e-f));f=e}
  for(const x of[1000,5000,10000]){const h=hurtigst(P,x);if(h)b[x]=h}
@@ -62,29 +69,45 @@ function fraPunkter(o){const t={slags:o.slags,t0:o.tur,dele:[[]],hul:0},d=t.dele
   if(ms-sidst>30000&&v>50)t.hul+=Math.round((ms-sidst)/1000);sidst=ms;if(v>=Math.max(5,Math.min(n*.6,14))&&s>q[2]&&v/(s-q[2])<=SL[o.slags].max){m+=v;d.push([a,b,s,m])}}
  return m<50?null:byg(t,((o.slut||sidst)-o.tur)/1000)}
 let ov=null,ovSidst=0,ovPid='',ovKoerer=false;
-async function hentOverland(nu){const p=A.pid();if(ovPid!==p){ov=null;ovPid=p;ovSidst=0;$('ovlink').hidden=true}if(ovKoerer||document.hidden||!A.ready()||!nu&&Date.now()-ovSidst<15000)return;ovKoerer=true;ovSidst=Date.now();
- try{const r=await SYNK.kald(p,'raa_hent');if(!r||A.pid()!==p||!A.ready())return;ov=r;const vaek=[];let nye=0,sidste='',korte=0;
-  for(const o of r.ture){if(!SL[o.slags]){vaek.push(o.tur);continue}const i='o'+o.tur.toString(36);if(!Object.values(st.runs).some(x=>x&&Math.abs(x.t0-o.tur)<6e4)){const d=fraPunkter(o);if(d){st.runs[i]=d;A.write('runs',i);nye++;sidste=i;continue}korte++}
+async function hentOverland(nu){const p=A.pid();if(ovPid!==p){ov=null;ovPid=p;ovSidst=0;tegnOv();$('ovlink').hidden=true}if(ovKoerer||document.hidden||!A.ready()||!nu&&Date.now()-ovSidst<15000)return;ovKoerer=true;ovSidst=Date.now();
+ try{const r=await SYNK.kald(p,'raa_hent');if(!r||A.pid()!==p||!A.ready())return;ov=r;r.sat&&r.sidst?LS.setItem(OVK+p,'1'):LS.removeItem(OVK+p);const vaek=[];let nye=0,sidste='',korte=0;
+  for(const o of r.ture){if(!SL[o.slags]){vaek.push(o.tur);continue}const i='o'+o.tur.toString(36);if(!Object.values(st.runs).some(x=>x&&Math.abs(x.t0-o.tur)<6e4)){const d=fraPunkter(o);if(d){st.runs[i]=d;A.write('runs',i);nye++;sidste=i;continue}if(o.p.length)korte++}
    /* punkterne slettes først, når turen er nået frem til databasen */
    if(!SYNK.venter(p))vaek.push(o.tur)}
   if(vaek.length)await SYNK.kald(p,'raa_faerdig',{ture:vaek});
   if(nye){A.draw();toast(nye===1?`Ny tur fra Overland: ${km(st.runs[sidste].m)} km`:`${nye} nye ture fra Overland`)}else if(korte)toast('En tur fra Overland var under 50 meter og blev ikke gemt.');if(r.ture.length)setTimeout(()=>hentOverland(true),nye?4000:SYNK.venter(p)?15000:500)}finally{ovKoerer=false;tegnOv()}}
-function tegnOv(){const f=ov?.sidst;$('ovstat').hidden=!ov?.sat;$('ovstat').textContent=ov?.igang?'En tur er i gang i Overland. Den kommer her, når du har afsluttet den.':f?`Overland er forbundet. Sidste kontakt ${fd(A.iso(new Date(f)))} kl. ${new Date(f).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})}.`:'Overland har ikke sendt noget endnu. Tryk Send Now i Overland.';$('ovny').textContent=ov?.sat?'Forbind Overland igen':'Forbind Overland'}
+function tegnOv(){const f=ov?.sidst;$('ovstat').hidden=!ov?.sat;$('lhint').textContent=forbundet(A.pid())?'Start turen her. Appen skriver, når du kan låse telefonen.':'Vil du kunne låse telefonen undervejs? Følg "Mål med låst telefon" herunder. Ellers skal skærmen være tændt.';$('ovstat').textContent=f?`Overland er forbundet. Sidste kontakt ${fd(A.iso(new Date(f)))} kl. ${new Date(f).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'})}.`:'Overland har ikke sendt noget endnu. Slå Tracking til i Overland, og tryk Send Now.';$('ovny').textContent=ov?.sat?'Forbind Overland igen':'Forbind Overland'}
 $('ovny').onclick=async()=>{if(!A.ready())return toast('Dine data er ikke hentet endnu. Prøv igen om lidt.');$('ovny').disabled=true;const p=A.pid(),r=await SYNK.kald(p,'overland_noegle');$('ovny').disabled=false;if(!r||A.pid()!==p)return toast('Det kræver net. Prøv igen.');
  const u=window.KONF.url+'/functions/v1/overland';$('ovaabn').href='overland://setup?'+Object.entries({url:u,token:r.noegle,device_id:p}).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');$('ovu').value=u;$('ovk').value=r.noegle;$('ovlink').hidden=false;ov={...(ov||{}),sat:true,sidst:null};tegnOv()};
 for(const[b,i]of[['ovcu','ovu'],['ovck','ovk']])$(b).onclick=async()=>{try{await navigator.clipboard.writeText($(i).value);toast('Kopieret')}catch{$(i).select();toast('Hold fingeren på teksten for at kopiere.')}};
-setInterval(()=>hentOverland(),60000);
+setInterval(()=>hentOverland(),60000);setInterval(()=>{if(!$('v-loeb').hidden&&ov?.sat&&!ov.sidst)hentOverland(true)},5000);
 $('lhent').onclick=()=>$('lfil').click();
 $('lfil').onchange=async()=>{const F=[...$('lfil').files];$('lfil').value='';if(!F.length)return;if(!A.ready())return toast('Dine data er ikke hentet endnu. Prøv igen om lidt.');const ny=[],hvem=A.pid();let fejl='',kendt=0;
  for(const f of F)try{if(f.size>3e7)throw'Filen er for stor.';const d=laesGpx(await f.text()),i='g'+d.t0.toString(36);if(!A.ready()||A.pid()!==hvem)return;if(Object.values(st.runs).some(o=>o&&Math.abs(o.t0-d.t0)<6e4)){kendt++;continue}st.runs[i]=d;A.write('runs',i);ny.push(i)}catch(e){fejl=typeof e==='string'?e:'Filen kunne ikke læses.'}
  if(!ny.length)return toast(fejl||'Turen er allerede hentet.');if(!tur)slags=st.runs[ny[0]].type;if(ny.length===1){aaben=ny[0];location.hash='tur'}else A.draw();
  toast((ny.length===1?'Turen er hentet':`${ny.length} ture er hentet`)+(fejl?'. En fil kunne ikke læses.':''),()=>{for(const i of ny){delete st.runs[i];A.write('runs',i)}location.hash='loeb';A.draw()})};
-function afslut(){if(!tur)return;const m=meter(),s=sek();
- if(m<50){return toast('Turen er under 50 meter og kan ikke gemmes. Fortsæt, eller slet den.')}
+/* Overland i en tur, der er startet her i appen */
+let spoerger=false;
+async function punkter(t,siden){for(;;){const r=await SYNK.kald(t.pid,'maal',{t0:t.t0,slags:t.slags,slut:t.slut||0,siden});if(!r)return null;if(t.pid===A.pid()&&ov)ov.sidst=r.sidst;const X=new Map((siden?t.op:[]).map(p=>[p[0],p]));for(const p of r.p)X.set(p[0],p);t.op=[...X.values()].sort((a,b)=>a[0]-b[0]);if(r.p.length<5000)return r;siden=r.p[4999][0]}}
+async function spoerg(){const t=tur;if(!t?.ov||spoerger||document.hidden)return;spoerger=true;try{const n=t.op.length,r=await punkter(t,n?t.op[n-1][0]:0);if(tur!==t)return;t.net=!!r;if(t.op.length!==n){regn(t);husk();tegnKort()}if(klar()&&laas)sov();tegnNu()}finally{spoerger=false}}
+setInterval(()=>{if(iGang())spoerg()},5000);
+/* ture, der er gemt, før Overland havde sendt det sidste */
+const EK='tl:efter',efter=()=>{try{return JSON.parse(LS.getItem(EK))||[]}catch{return[]}},gemEfter=l=>{try{l.length?LS.setItem(EK,JSON.stringify(l)):LS.removeItem(EK)}catch{}};
+let efterKoerer=false;
+async function hentEfter(){const p=A.pid();if(efterKoerer||document.hidden||!A.ready()||!efter().some(t=>t.pid===p))return;efterKoerer=true;
+ try{for(const t of efter().filter(t=>t.pid===p)){const slet=()=>gemEfter(efter().filter(x=>x.id!==t.id)),r=await punkter(t,t.op.length?t.op[t.op.length-1][0]:0);if(!r||A.pid()!==p||!A.ready())return;
+  if(st.runs[t.id]){regn(t);const d=byg(t,t.foer);if(JSON.stringify(d)!==JSON.stringify(st.runs[t.id])&&d.m>=50){st.runs[t.id]=d;A.write('runs',t.id);if(aaben===t.id)vist='';A.draw();setTimeout(hentEfter,3000)}}
+  if(!st.runs[t.id]||t.op.some(x=>x[0]>=t.slut)||Date.now()-t.slut>1728e5){if(!SYNK.venter(p)&&await SYNK.kald(p,'raa_faerdig',{ture:[t.t0]}))slet()}}}finally{efterKoerer=false}}
+setInterval(hentEfter,10000);
+async function afslut(){if(!tur)return;if(tur.ov&&!tur.slutter){const t=tur;t.slut=t.iv[t.iv.length-1][1];t.slutter=1;$('lknap').querySelectorAll('button').forEach(b=>b.disabled=true);$('lgps').textContent='Henter det sidste fra Overland …';
+  const ud=Date.now()+(navigator.onLine===false?0:6000);try{for(;;){const r=await Promise.race([punkter(t,t.op.length?t.op[t.op.length-1][0]:0),new Promise(k=>setTimeout(()=>k(null),6000))]);if(!r||t.op.some(x=>x[0]>=t.slut)||Date.now()>ud)break;await new Promise(k=>setTimeout(k,1500))}}finally{delete t.slutter;$('lknap').dataset.i=''}
+  if(tur!==t)return;if(t.fra){delete t.slut;return tegnNu()}regn(t);husk();tegnNu()}
+ const m=meter(),s=sek();
+ if(m<50){if(tur.ov)delete tur.slut;return toast(tur.ov&&!tur.op.length?'Der er ingen rute endnu. Åbn Overland, vent lidt, og prøv igen.':'Turen er under 50 meter og kan ikke gemmes. Fortsæt, eller slet den.')}
  if(!A.ready()||A.pid()!==tur.pid)return toast('Turen ligger på telefonen, men kan ikke gemmes endnu. Log ind i din egen profil, og prøv igen.');
- const id='t'+tur.t0.toString(36);st.runs[id]=byg(tur,s);
- A.write('runs',id);glem();aaben=id;toast('Turen er gemt');location.replace('#tur')}
-function kasser(){const t=tur;if(!t)return;glem();stopLyt();sov();location.replace('#loeb');toast('Turen er slettet',()=>{if(tur)return;tur=t;husk();location.hash='loebnu'})}
+ const id='t'+tur.t0.toString(36);st.runs[id]=byg(tur,s);A.write('runs',id);const mangler=tur.ov&&!tur.op.some(x=>x[0]>=tur.slut);
+ if(tur.ov)gemEfter([...efter(),{id,pid:tur.pid,slags:tur.slags,t0:tur.t0,slut:tur.slut,iv:tur.iv,foer:tur.foer,fra:0,log:tur.log,op:tur.op}]);glem();aaben=id;toast(mangler?'Turen er gemt. Mangler der noget af ruten, kommer det, når Overland har sendt det.':'Turen er gemt');location.replace('#tur')}
+function kasser(){const t=tur;if(!t||t.slutter)return;if(t.ov)SYNK.kald(t.pid,'raa_faerdig',{ture:[t.t0]});glem();stopLyt();sov();location.replace('#loeb');toast('Turen er slettet',()=>{if(tur)return;tur=t;husk();location.hash='loebnu'})}
 /* kort hentes først, når der er brug for det */
 let bib=null;const hentKort=()=>bib??=new Promise((ok,nej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='kort/leaflet.css';document.head.prepend(l);const s=document.createElement('script');s.src='kort/leaflet.js';s.onload=()=>ok(window.L);s.onerror=()=>{bib=null;nej()};document.head.append(s)});
 const nytKort=(L,el)=>{const k=L.map(el,{zoomControl:false,attributionControl:false}).setView([56.1,10.6],6);L.control.attribution({prefix:false}).addTo(k);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(k);return k};
@@ -94,9 +117,10 @@ function tegnKort(tving){if(!tur||$('v-loebnu').hidden)return;hentKort().then(L=
  if(!nk){nk=nytKort(L,$('lkort'));nk.on('dragstart',()=>{foelg=false;$('lfind').hidden=false});ng=L.layerGroup().addTo(nk);nuTegnet=0}
  nk.invalidateSize({pan:false});const n=flad(tur).length;if(n!==nuTegnet||tving){nuTegnet=n;ng.clearLayers();for(const d of tur.dele)if(d.length>1)streg(L,ng,d.map(p=>[p[0],p[1]]))}
  const h=her||flad(tur).pop();if(h){const q=[h[0],h[1]];prik?prik.setLatLng(q):prik=L.circleMarker(q,{radius:9,color:'#fff',weight:3,fillColor:'#ffb800',fillOpacity:1,interactive:false});prik.addTo(nk).bringToFront();if(foelg)nk.setView(q,Math.max(nk.getZoom(),16),{animate:false})}}).catch(()=>{})}
-function tegnNu(){if(!tur||$('v-loebnu').hidden)return;const m=meter(),s=sek(),i=iGang();$('lkmt').textContent=km(m);$('ltid').textContent=tid(s);$('ltem').textContent=tempoNu();$('lsnit').textContent=fart(tur.slags,m,s);$('ltemt').textContent=tur.slags==='cykel'?'Fart nu':'Tempo nu';$('lsnitt').textContent='Snit, '+enhed(tur.slags);
- const stille=i&&gps.k==='god'&&(Date.now()-sidsteFix)>20000;$('lgps').className=stille?'svag':gps.k;$('lgps').textContent=stille?'Leder efter GPS …':gps.t+(i&&!laas&&gps.k!=='fejl'?(gps.t.endsWith('…')||gps.t.endsWith('.')?'':'.')+' Hold selv skærmen tændt.':'');
- if($('lknap').dataset.i!==String(i)){$('lknap').dataset.i=i;$('lknap').innerHTML=i?'<button class="main hel" data-g="pause">Pause</button>':'<button class="gul" data-g="videre">Fortsæt</button><button class="main" data-g="slut">Afslut og gem</button>'}$('lslet').hidden=i}
+function tegnNu(){if(!tur||$('v-loebnu').hidden||tur.slutter)return;const m=meter(),s=sek(),i=iGang();$('lkmt').textContent=km(m);$('ltid').textContent=tid(s);$('ltem').textContent=tempoNu();$('lsnit').textContent=fart(tur.slags,m,s);$('ltemt').textContent=tur.slags==='cykel'?'Fart nu':'Tempo nu';$('lsnitt').textContent='Snit, '+enhed(tur.slags);
+ const stille=i&&gps.k==='god'&&(Date.now()-sidsteFix)>20000;const o=i&&klar()&&(stille||gps.k!=='god');$('lgps').className=o?'god':stille?'svag':gps.k;$('lgps').textContent=o?'Overland måler din rute':stille?'Leder efter GPS …':gps.t+(i&&!laas&&!klar()&&gps.k!=='fejl'?(gps.t.endsWith('…')||gps.t.endsWith('.')?'':'.')+' Hold selv skærmen tændt.':'');
+ tegnLaas(i);if($('lknap').dataset.i!==String(i)){$('lknap').dataset.i=i;$('lknap').innerHTML=i?'<button class="main hel" data-g="pause">Pause</button>':'<button class="gul" data-g="videre">Fortsæt</button><button class="main" data-g="slut">Afslut og gem</button>'}$('lslet').hidden=i}
+function tegnLaas(i){const o=$('llaas'),k=klar();o.hidden=!i;if(!i)return;const lang=Date.now()-tur.fra>60000,s=!tur.ov?'':k?'k':tur.net===false?'n':lang?'v':'s';o.className=k?'klar':'';$('llaast').textContent=!tur.ov?'Lås ikke telefonen. Målingen stopper, når skærmen slukker.':{k:'Klar. Du kan låse telefonen eller bruge andre apps.',n:'Ingen forbindelse til databasen. Hold skærmen tændt, til der er net.',v:'Overland svarer ikke. Åbn den, tjek at Tracking er slået til, og kom tilbage hertil.',s:'Venter på Overland. Lås ikke telefonen endnu.'}[s];$('llaasa').hidden=s!=='v'}
 $('lknap').onclick=e=>({pause,videre,slut:afslut})[e.target.dataset.g]?.();$('lslet').onclick=kasser;$('lstart').onclick=begynd;$('lfind').onclick=()=>{foelg=true;$('lfind').hidden=true;tegnKort()};
 /* oversigt */
 const alle=()=>Object.entries(st.runs).filter(([,r])=>r&&r.m).sort((a,b)=>b[1].t0-a[1].t0);
@@ -125,9 +149,9 @@ function tegnTur(){const r=st.runs[aaben];if(!r){if(A.loaded())location.replace(
  const D=(r.line||[]).map(ud).filter(d=>d.length>1);$('tkort').hidden=!D.length;if(D.length)hentKort().then(L=>{if($('v-tur').hidden||aaben!==($('v-tur').dataset.id=aaben))return;if(!tk){tk=nytKort(L,$('tkort'));L.control.zoom({position:'topright',zoomInTitle:'Zoom ind',zoomOutTitle:'Zoom ud'}).addTo(tk);tg=L.featureGroup().addTo(tk)}
   tk.invalidateSize({pan:false});if(vist===aaben)return;vist=aaben;tg.clearLayers();D.forEach(d=>streg(L,tg,d));const o=(p,c,t)=>L.circleMarker(p,{radius:8,color:'#fff',weight:3,fillColor:c,fillOpacity:1}).bindTooltip(t).addTo(tg);o(D[0][0],'#1f9d57','Start');o(D.at(-1).at(-1),'#0f1a2e','Slut');tk.fitBounds(tg.getBounds(),{padding:[26,26],maxZoom:17,animate:false})}).catch(()=>{$('tkort').hidden=true})}
 $('tslet').onclick=()=>{const i=aaben,r=st.runs[i];if(!r||!A.ready())return;delete st.runs[i];A.write('runs',i);location.replace('#loeb');toast('Turen er slettet',()=>{st.runs[i]=r;A.write('runs',i);A.draw()})};$('tback').onclick=()=>location.hash='loeb';
-function tegn(v){const n=v==='loebnu'&&!!tur;document.body.classList.toggle('lober',n);clearInterval(ur);ur=0;if(v==='loebnu'){if(!tur)return location.replace('#loeb');ur=setInterval(tegnNu,1000);tegnNu();tegnKort(true)}if(v==='loeb'){tegnListe();tegnOv()}hentOverland();if(v==='tur')tegnTur()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)husk();else{vaagen();tegnNu();tegnKort();hentOverland()}});addEventListener('pagehide',husk);
+function tegn(v){const n=v==='loebnu'&&!!tur;document.body.classList.toggle('lober',n);clearInterval(ur);ur=0;if(v==='loebnu'){if(!tur)return location.replace('#loeb');ur=setInterval(tegnNu,1000);tegnNu();tegnKort(true);if(iGang()){lyt();vaagen();spoerg()}}if(v==='loeb'){tegnListe();tegnOv()}hentOverland();hentEfter();if(v==='tur')tegnTur()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)husk();else{vaagen();tegnNu();tegnKort();spoerg();hentEfter();hentOverland()}});addEventListener('pagehide',husk);
 window.LOEB={tegn,tur:()=>tur?.pid||'',nulstil(){aaben='';vist='';antal=20}};
 /* blev appen lukket midt i en tur, står den på pause fra sidste gang, den blev gemt */
-try{const t=JSON.parse(LS.getItem(NK));if(t?.dele&&SL[t.slags]){if(t.fra){t.foer+=Math.max(0,(t.set-t.fra)/1000);t.fra=0;t.afbrudt=true}tur=t;slags=t.slags;gps={k:'',t:t.afbrudt?'Appen blev lukket, så turen er sat på pause':'Turen er på pause'}}}catch{}
+try{const t=JSON.parse(LS.getItem(NK));if(t?.dele&&SL[t.slags]){delete t.slutter;if(t.ov&&t.fra){if(Date.now()-t.set>432e5){const X=[...t.log,...t.op].map(p=>p[0]),z=Math.max(t.fra,t.set,...X.slice(-1),...(t.op.length?[t.op[t.op.length-1][0]]:[]));t.foer+=(z-t.fra)/1000;t.iv.push([t.fra,z]);t.fra=0}}else if(t.fra){t.foer+=Math.max(0,(t.set-t.fra)/1000);t.fra=0;t.afbrudt=true}tur=t;slags=t.slags;gps={k:'',t:t.afbrudt?'Appen blev lukket, så turen er sat på pause':t.fra?'Finder din placering …':'Turen er på pause'}}}catch{}
 })();

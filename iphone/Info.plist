@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleDevelopmentRegion</key><string>da</string>
+<key>CFBundleLocalizations</key><array><string>da</string></array>
+<key>CFBundleDisplayName</key><string>Træning</string>
+<key>CFBundleName</key><string>Traening</string>
+<key>CFBundleExecutable</key><string>Traening</string>
+<key>CFBundleIdentifier</key><string>dk.traeningslog.app</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>MinimumOSVersion</key><string>15.0</string>
+<key>LSRequiresIPhoneOS</key><true/>
+<key>UIDeviceFamily</key><array><integer>1</integer></array>
+<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>
+<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+<key>UILaunchScreen</key><dict/>
+<key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+<key>UIBackgroundModes</key><array><string>location</string></array>
+<key>NSLocationWhenInUseUsageDescription</key><string>Bruges til at måle din rute, tid og distance, når du starter en tur, også mens telefonen er låst.</string>
+<key>WKAppBoundDomains</key><array><string>dm061004.github.io</string></array>
+<key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Ikon60x60</string></array></dict></dict>
+</dict></plist>

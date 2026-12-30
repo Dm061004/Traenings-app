@@ -1,0 +1,30 @@
+name: iPhone-app
+on:
+  push: { branches: [main], paths: ['iphone/**', '.github/workflows/iphone.yml'] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: iphone
+jobs:
+  byg:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Byg appen
+        run: |
+          xcodebuild -version
+          bash iphone/byg.sh iphoneos "$RUNNER_TEMP/rigtig"
+          cd "$RUNNER_TEMP/rigtig" && mkdir Payload && mv Traening.app Payload/ && zip -qr "$GITHUB_WORKSPACE/Traening.ipa" Payload && ls -lR Payload
+      - name: Prøv i en simuleret iPhone
+        run: |
+          bash iphone/byg.sh iphonesimulator "$RUNNER_TEMP/sim" -D PROEVE
+          codesign -s - -f "$RUNNER_TEMP/sim/Traening.app"
+          bash iphone/proev.sh "$RUNNER_TEMP/sim/Traening.app"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: proeve, path: proeve, if-no-files-found: ignore }
+      - name: Læg filen op
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view iphone >/dev/null 2>&1 || gh release create iphone --title "iPhone-app" --notes "Filen Traening.ipa lægges på telefonen med AltStore." --latest
+          gh release upload iphone Traening.ipa --clobber

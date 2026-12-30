@@ -62,3 +62,4 @@ nav{display:flex}nav a{flex:1 1 auto;padding:0 2px}@media(max-width:380px){nav a
 #madf{grid-template-columns:1fr 1fr 1fr}#madf button{grid-column:1/-1}
 .mgen>span:first-child{flex:1}.mgen .num{flex:none}.mgen{box-sizing:border-box;overflow:hidden}.s7r b{white-space:nowrap}@media(max-width:350px){.s7r{gap:6px}.s7r b::before{margin-right:4px}.s7r b{font-size:15px}}
 .mak .num{white-space:nowrap}@media(max-width:350px){.mak .num{font-size:17px}.mak small{font-size:12px;letter-spacing:-.02em}#mtal .maks{gap:10px}}
+#muge b.plan{border:2px solid var(--kal);background:light-dark(#d8e7fd,#1d2c45)}#mvand[hidden]{display:none}#mekstra[hidden]{display:none}

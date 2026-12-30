@@ -33,8 +33,9 @@ const alle=()=>{if(K.url&&!document.hidden)aktive().forEach(synk)};
 setInterval(alle,20000);addEventListener('online',alle);document.addEventListener('visibilitychange',alle);
 /* en anden fane på samme telefon har gemt */
 addEventListener('storage',e=>{const m=/^tl:[dk]:(.+)$/.exec(e.key||'');if(m)send(m[1])});
+const vent={};
 const db={collection:path=>{const[p,c]=path.split('/');return{
-  onSnapshot(f){const l={p,c,f};lyt.add(l);setTimeout(()=>{if(lyt.has(l))f({docs:vis(p,c),metadata:{fromCache:!D(p).hentet}})},0);clearTimeout(db.t);db.t=setTimeout(()=>K.url&&synk(p),10);return()=>lyt.delete(l)},
+  onSnapshot(f){const l={p,c,f};lyt.add(l);setTimeout(()=>{if(lyt.has(l))f({docs:vis(p,c),metadata:{fromCache:!D(p).hentet}})},0);clearTimeout(vent[p]);vent[p]=setTimeout(()=>K.url&&synk(p),10);return()=>lyt.delete(l)},
   doc:id=>{const s=async v=>{if(!tok(p))throw{code:'invalid_argument'};laeg(p,c+'/'+id,v);status();if(K.url)synk(p)};return{set:v=>s(JSON.parse(JSON.stringify(v))),delete:()=>s(null)}}}}};
 window.SYNK={klar:()=>!!K.url,kan:p=>!!tok(p),kig:()=>P.some(tok),venter:p=>Object.keys(Q(p)).length,fejl:()=>fejl,meld:f=>meld.add(f),synk,
   async kald(p,n,a={}){const t=tok(p);if(!t||!K.url)return null;try{const r=await rpc(n,{n:t,...a});return r?.fejl?null:r}catch{return null}},

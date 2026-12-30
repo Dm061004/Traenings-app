@@ -15,7 +15,8 @@ function mini(rod){rod.querySelectorAll('[data-t]').forEach(e=>{const i=af(e.dat
 async function tegn(){const g=++nr,i=af(aaben),e=st.ex[aaben];$('tgh').textContent=e?.name||'';$('tgn').textContent=(e?.note||'').trim();$('tgn').hidden=!e?.note;
  $('tgs').innerHTML='<option value="">Ingen tegning</option>'+Object.entries(NA).sort((x,y)=>x[1].localeCompare(y[1],'da')).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');$('tgs').value=i;$('tgsw').hidden=!A.ready();
  const m=M[i];$('tgb').hidden=!i;$('tgb').classList.toggle('klar',!!m);$('tgt').textContent=i?m?'':'Henter tegningen …':'Vælg den tegning, der ligner øvelsen mest.';$('tgk').hidden=!i;if(m){$('tga').src=m.a;$('tgc').src=m.b}else if(i)try{await hent(i);if(g===nr)tegn()}catch{if(g===nr)$('tgt').textContent=navigator.onLine?'Tegningen kan ikke hentes lige nu.':'Tegningen er ikke hentet endnu. Den kræver net første gang.'}}
-$('tgs').onchange=()=>{if(!A.ready()||!st.ex[aaben])return;st.ex[aaben]={...st.ex[aaben],pic:$('tgs').value};A.write('ex',aaben);A.draw();tegn()};$('tgx').onclick=()=>$('tgd').close();$('tgd').addEventListener('close',()=>{nr++});
+$('tgs').onchange=()=>{if(!A.ready()||!st.ex[aaben])return;st.ex[aaben]={...st.ex[aaben],pic:$('tgs').value};A.write('ex',aaben);A.draw();tegn()};/* åbner en søgning på YouTube, når man trykker. Danske navne søges på den engelske øvelse */
+$('tgv').onclick=()=>{const n=st.ex[aaben]?.name||'',i=af(aaben);window.open('https://www.youtube.com/results?search_query='+encodeURIComponent((i&&/[æøå]|roning/i.test(n)?i.replace(/-/g,' '):n)+' exercise form'),'_blank','noopener,noreferrer')};$('tgx').onclick=()=>$('tgd').close();$('tgd').addEventListener('close',()=>{nr++});
 window.TEGN={mini,har:x=>!!af(x),vis(x){aaben=x;tegn();$('tgd').showModal();$('tgd').scrollTop=0}};
 A.draw();
 })();

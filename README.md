@@ -14,6 +14,7 @@ Træningsapp på dansk til to profiler. Appen gemmer på telefonen og synkronise
 - `database/opsaetning.sql` og derefter `database/overland.sql`: køres i Supabase under SQL Editor
 - `madfrem.js`: Mad, Fremskridt (kalorier, næringsstoffer, makroer, vægt, skridt) og motion på dagen
 - Løb: en hjemmeside får ingen GPS på iPhone, når telefonen er låst. Lommeskærmen i `loeb.js` holder skærmen tændt, sort og låst for tryk. Huller i GPS'en gemmes i `gab` og tegnes stiplet
+- `krop3d.js` og `krop/`: kroppen i 3D under Krop. Kropsmodellen er fra [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0), pakket som en normal krop og fire yderformer pr. køn
 - `mad.js`, `mad.css` og `skan/`: kalorier og protein med stregkodescanner. `skan/` er zxing-wasm 3.1.9 (MIT). Varer slås op i Open Food Facts (ODbL). Fedttyper, kolesterol, kalium, vitaminer og mineraler for almindelig mad er fra USDA FoodData Central, SR Legacy 2018 (public domain), omregnet til de danske varer; retter er blandet af deres råvarer
 - `database/overland/index.ts`: Supabase Edge Function `overland` (uden JWT-tjek), som modtager ture fra appen Overland
 

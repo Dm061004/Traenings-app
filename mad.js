@@ -3,113 +3,135 @@
 const A=window.APP,{st,$,esc,nf,toast,shift,today,cap,fd}=A,OFF='https://world.openfoodfacts.org';
 const r1=n=>Math.round(n*10)/10,norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/g,'oe').replace(/æ/g,'ae');
 const tal=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)&&n>=0?n:null};
-/* cirkatal pr. 100 g: navn|kcal|protein|en almindelig portion i gram */
-const B=`Kyllingebryst, stegt|165|31|150
-Kyllingebryst, råt|110|23|150
-Kyllingelår uden skind, stegt|190|25|120
-Hakket oksekød 4-7 %, stegt|170|27|125
-Hakket oksekød 8-12 %, stegt|215|26|125
-Oksebøf, stegt|200|29|200
-Svinemørbrad, stegt|145|27|150
-Flæskesteg|290|25|100
-Laks, bagt|206|22|125
-Torsk, kogt|95|21|150
-Tun i vand, drænet|110|25|100
-Rejer, kogte|90|20|100
-Makrel i tomat|200|12|60
-Æg|140|12,5|55
-Æggehvide|50|11|33
-Ris, kogte|130|2,7|200
-Ris, tørre|355|7,5|70
-Pasta, kogt|150|5,5|200
-Pasta, tør|355|12,5|100
-Kartofler, kogte|80|2|200
-Søde kartofler, bagte|90|2|200
-Pommes frites|290|3,5|150
-Rugbrød|210|6|50
-Franskbrød|260|8,5|35
-Bolle|270|9|60
-Havregryn|370|13|60
-Müsli|380|10|50
-Cornflakes|375|8|30
-Skyr, naturel|62|11|200
-Græsk yoghurt 2 %|73|9|200
-Yoghurt naturel|63|4|200
-Hytteost|85|12|100
-Skummetmælk|35|3,6|200
-Minimælk|37|3,6|200
-Letmælk|47|3,5|200
-Sødmælk|63|3,4|200
-Kakaomælk|62|3,5|250
-Ost 30+|260|30|20
-Ost 45+|350|25|20
-Smør|740|0,7|10
-Olivenolie|880|0|10
-Mayonnaise|720|1|15
-Ketchup|100|1,2|15
-Proteinpulver, valle|390|78|30
-Peanutbutter|610|26|20
-Mandler|600|21|30
-Cashewnødder|580|18|30
-Banan|90|1,1|120
-Æble|52|0,3|150
-Pære|57|0,4|150
-Appelsin|47|0,9|150
-Blåbær|50|0,7|100
-Jordbær|33|0,7|100
-Vindruer|68|0,6|100
-Avocado|190|2|70
-Broccoli|33|2,8|100
-Gulerod|38|0,8|80
-Agurk|13|0,7|100
-Tomat|18|0,9|80
-Majs|90|3|80
-Ærter|80|5,5|80
-Kidneybønner|115|8|100
-Kikærter|130|7,5|100
-Linser, kogte|115|9|150
-Tofu|125|13|100
-Leverpostej|250|11|20
-Skinkepålæg|105|19|20
-Kyllingepålæg|100|20|20
-Spegepølse|420|18|10
-Pizza|250|11|350
-Burger|250|13|220
-Hotdog|260|10|130
-Mørk chokolade|560|8|20
-Mælkechokolade|540|7|25
-Chips|530|6|50
-Vingummi|340|5|50
-Øl|42|0,4|330
-Sodavand|42|0|330
-Juice|45|0,6|200`.split('\n').map(l=>{const[n,k,p,s]=l.split('|');return['b_'+norm(n).replace(/[^a-z0-9]+/g,'_'),{n,k:+k,p:tal(p),s:+s,b:1}]});
+/* cirkatal pr. 100 g: navn|kcal|protein|en almindelig portion i gram|kulhydrat|fedt */
+const B=`Kyllingebryst, stegt|165|31|150|0|3.6
+Kyllingebryst, råt|110|23|150|0|2
+Kyllingelår uden skind, stegt|190|25|120|0|10
+Hakket oksekød 4-7 %, stegt|170|27|125|0|6
+Hakket oksekød 8-12 %, stegt|215|26|125|0|12
+Oksebøf, stegt|200|29|200|0|9
+Svinemørbrad, stegt|145|27|150|0|4
+Flæskesteg|290|25|100|0|21
+Laks, bagt|206|22|125|0|13
+Torsk, kogt|95|21|150|0|1
+Tun i vand, drænet|110|25|100|0|1
+Rejer, kogte|90|20|100|0|1
+Makrel i tomat|200|12|60|5|14.5
+Æg|140|12,5|55|1|9.7
+Æggehvide|50|11|33|1|0
+Ris, kogte|130|2,7|200|28|0.3
+Ris, tørre|355|7,5|70|78|1
+Pasta, kogt|150|5,5|200|30|0.7
+Pasta, tør|355|12,5|100|72|1.5
+Kartofler, kogte|80|2|200|17|0.1
+Søde kartofler, bagte|90|2|200|20|0.2
+Pommes frites|290|3,5|150|37|14
+Rugbrød|210|6|50|40|1.8
+Franskbrød|260|8,5|35|50|2.5
+Bolle|270|9|60|50|3
+Havregryn|370|13|60|58|7
+Müsli|380|10|50|65|7.5
+Cornflakes|375|8|30|84|1
+Skyr, naturel|62|11|200|4|0.2
+Græsk yoghurt 2 %|73|9|200|4|2
+Yoghurt naturel|63|4|200|5|3.5
+Hytteost|85|12|100|3|4
+Skummetmælk|35|3,6|200|5|0.1
+Minimælk|37|3,6|200|5|0.4
+Letmælk|47|3,5|200|5|1.5
+Sødmælk|63|3,4|200|5|3.5
+Kakaomælk|62|3,5|250|8|1.7
+Ost 30+|260|30|20|1|16
+Ost 45+|350|25|20|1|27
+Smør|740|0,7|10|0.5|82
+Olivenolie|880|0|10|0|98
+Mayonnaise|720|1|15|3|79
+Ketchup|100|1,2|15|23|0.1
+Proteinpulver, valle|390|78|30|7|5
+Peanutbutter|610|26|20|14|50
+Mandler|600|21|30|7|51
+Cashewnødder|580|18|30|28|45
+Banan|90|1,1|120|21|0.3
+Æble|52|0,3|150|12|0.2
+Pære|57|0,4|150|13|0.1
+Appelsin|47|0,9|150|10|0.1
+Blåbær|50|0,7|100|11|0.4
+Jordbær|33|0,7|100|7|0.3
+Vindruer|68|0,6|100|16|0.2
+Avocado|190|2|70|2|19
+Broccoli|33|2,8|100|4|0.4
+Gulerod|38|0,8|80|8|0.2
+Agurk|13|0,7|100|1.5|0.1
+Tomat|18|0,9|80|3|0.2
+Majs|90|3|80|17|1.2
+Ærter|80|5,5|80|10|0.4
+Kidneybønner|115|8|100|14|0.5
+Kikærter|130|7,5|100|19|2
+Linser, kogte|115|9|150|17|0.5
+Tofu|125|13|100|2|7.5
+Leverpostej|250|11|20|8|21
+Skinkepålæg|105|19|20|2|2
+Kyllingepålæg|100|20|20|2|1.5
+Spegepølse|420|18|10|1|38
+Pizza|250|11|350|30|9
+Burger|250|13|220|22|12
+Hotdog|260|10|130|25|13
+Mørk chokolade|560|8|20|35|42
+Mælkechokolade|540|7|25|57|31
+Chips|530|6|50|53|34
+Vingummi|340|5|50|78|0.2
+Øl|42|0,4|330|3|0
+Sodavand|42|0|330|10|0
+Juice|45|0,6|200|10|0.1`.split('\n').map(l=>{const[n,k,p,s,c,f]=l.split('|');return['b_'+norm(n).replace(/[^a-z0-9]+/g,'_'),{n,k:+k,p:tal(p),c:+c,f:+f,s:+s,b:1}]});
 let dag='',q='',net=null,soeger=0,valg=null,andre={},visAlle=false;
-const d0=()=>dag||today(),L=d=>st.mad[d]?.l||[],sum=(d,k)=>L(d).reduce((s,x)=>s+(x[k]||0),0),maal=()=>{const w=st.body[Object.keys(st.body).sort().pop()]?.kg||0,p=A.pref();return{p:p.mp??(w?Math.round(w*1.8/5)*5:0),k:p.mk||0}};
-const rk=(n,v,g,u)=>`<div class="mrk"><b>${n}</b><span class="num">${nf(v,0)}${g?` af ${nf(g,0)}`:''}${u}</span>${g?`<span class="bar"><i style="width:${Math.min(100,v/g*100)}%;background:var(${n==='Protein'&&v>=g?'--r0':'--m2'})"></i></span>`:''}</div>`;
-const tal2=d=>{const g=maal();return rk('Protein',sum(d,'p'),g.p,' g')+rk('Kalorier',sum(d,'k'),g.k,' kcal')};
+const d0=()=>dag||today(),L=d=>st.mad[d]?.l||[],basis=i=>B.find(b=>b[0]===i)?.[1];
+/* mad fra før kulhydrat og fedt kom med får tallene fra varen, hvis den har dem */
+const af=(x,k)=>x[k]??(k==='c'||k==='f'?(z=>z!=null&&x.g?z*x.g/100:null)(st.varer[x.v]?.[k==='f'?'t':k]??basis(x.v)?.[k]):null),sum=(d,k)=>L(d).reduce((s,x)=>s+(af(x,k)||0),0);
+const maal=()=>{const w=st.body[Object.keys(st.body).sort().pop()]?.kg||0,o=A.pref(),p=o.mp??(w?Math.round(w*1.8/5)*5:0),k=o.mk||0,f=k?Math.round(k*.3/9):0;return{p,k,f,c:k?Math.max(0,Math.round((k-p*4-f*9)/4)):0,w}};
 /* måltider. Mad fra før opdelingen har intet måltid og placeres efter klokkeslættet */
 const MT={mo:'Morgenmad',fr:'Frokost',af:'Aftensmad',me:'Mellemmåltid'},efterKl=t=>{const d=new Date(t),h=d.getHours()+d.getMinutes()/60;return h>=4&&h<10.5?'mo':h>=10.5&&h<14.5?'fr':h>=17&&h<21.5?'af':'me'},mt=x=>MT[x.m]?x.m:efterKl(x.t||0);let maalt='';const nu=()=>maalt||efterKl(Date.now());
 /* fejl vises inde i vinduet, for beskeden øverst ligger bagved */
 const ups=(d,t)=>{const p=$(d).querySelector('.dfejl');p.textContent=t;p.hidden=false},vis=d=>{$(d).querySelector('.dfejl').hidden=true;$(d).showModal()};
 /* varer */
-const vare=i=>st.varer[i]||andre[i]||B.find(b=>b[0]===i)?.[1],kode=c=>{c=String(c).replace(/\D/g,'');return c.length===12?'0'+c:c},erKode=s=>/^\d{8}$|^\d{12,14}$/.test(s.replace(/\s/g,''));
+const vare=i=>{const v=st.varer[i]||andre[i],b=basis(i);return v?{...v,c:v.c??b?.c,t:v.t??b?.f}:b&&{...b,t:b.f,f:0}},kode=c=>{c=String(c).replace(/\D/g,'');return c.length===12?'0'+c:c},erKode=s=>/^\d{8}$|^\d{12,14}$/.test(s.replace(/\s/g,''));
 function gemVare(i,o){st.varer[i]={...(st.varer[i]||{}),...o};A.write('varer',i)}
-function gemDag(d,l){if(l.length)st.mad[d]={l};else delete st.mad[d];A.write('mad',d);A.draw()}
+function gemDag(d,l,v=st.mad[d]?.v||0){if(l.length||v)st.mad[d]={l,...(v?{v}:{})};else delete st.mad[d];A.write('mad',d);A.draw()}
 const pr=v=>`${nf(v.k,0)} kcal og ${nf(v.p,1)} g protein pr. 100 g`;
 const raekke=([i,v])=>`<li><button data-v="${esc(i)}"><span><b>${esc(v.n)}</b><small>${v.m?esc(v.m)+', ':''}${nf(v.k,0)} kcal, ${nf(v.p,1)} g protein pr. 100 g</small></span><span aria-hidden="true">${v.f?'★':'+'}</span></button></li>`;
 /* dagen */
-function tegnDag(){const d=d0(),l=L(d),ro=A.RO(),g=maal();$('mdag').textContent=d===today()?'I dag':d===shift(today(),-1)?'I går':cap(fd(d,{weekday:'long',day:'numeric',month:'long'}));$('mfrem').disabled=d>=today();
- $('mtal').innerHTML=tal2(d);$('mliste').innerHTML=Object.entries(MT).map(([k,n])=>{const X=l.map((x,i)=>[x,i]).filter(([x])=>mt(x)===k),s=f=>X.reduce((a,[x])=>a+(x[f]||0),0);return`<section class="card l"><div class="mth"><div><h2>${n}</h2>${X.length?`<small>${nf(s('k'),0)} kcal, ${nf(s('p'),0)} g protein</small>`:ro?'<small>Intet skrevet ind</small>':''}</div>${ro?'':`<button data-m="${k}" aria-label="Tilføj til ${n.toLowerCase()}"><span aria-hidden="true">+</span></button>`}</div>${X.length?`<ul class="ml">${X.map(([x,i])=>`<li><button data-n="${i}" ${ro?'disabled':''}><span><b>${esc(x.n)}</b><small>${x.g?nf(x.g,0)+' g, ':''}${nf(x.p,0)} g protein</small></span><span class="num">${nf(x.k,0)} kcal</span></button></li>`).join('')}</ul>`:''}</section>`}).join('');
- const U=Array.from({length:7},(_,i)=>{const x=shift(today(),i-6);return[x,Math.round(sum(x,'p'))]}),mx=Math.max(g.p,...U.map(u=>u[1]),1),H=76,V=U.slice(0,6).filter(u=>u[1]);$('mugew').hidden=!U.some(u=>u[1]);
- $('mad7').innerHTML=U.map(([x,v])=>`<div class="${v?'':'nul'}"><i style="height:${v?Math.max(20,v/mx*H):2}px">${v?`<b>${v}</b>`:''}</i>${x===today()?'I dag':cap(fd(x,{weekday:'short'}).slice(0,3))}</div>`).join('')+(g.p?`<hr style="bottom:${19.5+g.p/mx*H}px">`:'');
- $('msnit').textContent=V.length>1?`I snit ${nf(V.reduce((s,u)=>s+u[1],0)/V.length,0)} g om dagen før i dag.`:'';
- $('mmaal').hidden=ro;$('mmt').textContent=g.p&&A.pref().mp==null?'Proteinmålet er et forslag på 1,8 g pr. kilo, du vejer.':'';for(const[i,v]of[['madp',g.p],['madk',g.k]])if(document.activeElement!==$(i))$(i).value=v||''}
-$('mtil').onclick=()=>{dag=shift(d0(),-1);tegnDag()};$('mfrem').onclick=()=>{if(d0()<today()){dag=shift(d0(),1);if(dag===today())dag='';tegnDag()}};$('mliste').onclick=e=>{const t=e.target.closest('[data-m]');if(t){if(!A.ready())return;maalt=t.dataset.m;q='';net=null;$('msoeg').value='';location.hash='spis';return}const b=e.target.closest('[data-n]');if(!b||!A.ready())return;const n=+b.dataset.n,x=L(d0())[n];if(x.g)aabn(x.v||'',{n:x.n,k:x.k/x.g*100,p:x.p/x.g*100},x.g,n);else hurtig(n)};
+const IK={mo:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v4M4.500 10.500l2 1.500M19.500 10.500l-2 1.500"/>',fr:'<circle cx="12" cy="12" r="4.500"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5"/>',af:'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',me:'<path d="M12 8c-2-2-8-1-8 5 0 4 3 8 5 8 1.200 0 1.800-.6 3-.6s1.800.6 3 .6c2 0 5-4 5-8 0-6-6-7-8-5zM12 8c0-2.500 1-4 3-5"/>'};
+let m7='p';const uge0=d=>shift(d,-((A.D(d).getDay()+6)%7));
+/* måleren er en halvcirkel af streger, der fyldes op mod kaloriemålet */
+function maaler(k,g){const n=41,f=g?Math.min(n,Math.round(k/g*n)):0;return`<svg viewBox="0 0 220 118" aria-hidden="true">${Array.from({length:n},(_,i)=>{const v=Math.PI*(1-i/(n-1)),x=Math.cos(v),y=Math.sin(v);return`<line class="${i<f?'on':''}" x1="${(110+x*88).toFixed(1)}" y1="${(110-y*88).toFixed(1)}" x2="${(110+x*104).toFixed(1)}" y2="${(110-y*104).toFixed(1)}"/>`}).join('')}</svg>`}
+const mak=(k,n,v,g)=>`<div class="mak ${k}"><b>${n}</b><span class="num">${nf(v,0)} g</span><span class="bar"><i style="width:${g?Math.min(100,v/g*100):0}%"></i></span><small>${g?`af ${nf(g,0)} g`:'Intet mål'}</small></div>`;
+const sidste=(d,k)=>{for(let i=1;i<8;i++){const x=shift(d,-i),X=L(x).filter(y=>mt(y)===k);if(X.length)return[x,X]}};
+function tegnDag(){const d=d0(),l=L(d),ro=A.RO(),g=maal(),K=Math.round(sum(d,'k')),u0=uge0(d);$('mdag').textContent=d===today()?'I dag':d===shift(today(),-1)?'I går':cap(fd(d,{weekday:'long',day:'numeric',month:'long'}));$('mfrem').disabled=u0>=uge0(today());
+ $('muge').innerHTML=Array.from({length:7},(_,i)=>{const x=shift(u0,i);return`<button data-d="${x}" ${x>today()?'disabled':''} ${x===d?'aria-current="date"':''} aria-label="${esc(fd(x,{weekday:'long',day:'numeric',month:'long'}))}${L(x).length?', mad skrevet ind':''}"><span>${cap(fd(x,{weekday:'short'}).slice(0,3))}</span><b>${+x.slice(8)}</b><i class="${L(x).length?'on':''}"></i></button>`}).join('');
+ const mgl=l.filter(x=>af(x,'c')==null||af(x,'f')==null).length;
+ $('mtal').innerHTML=`<div class="mgau">${maaler(K,g.k)}<div><b class="num">${nf(K,0)}</b><span>kcal spist</span></div></div><p class="mrest">${g.k?K<=g.k?`<b>${nf(g.k-K,0)} tilbage</b> af ${nf(g.k,0)}`:`<b>${nf(K-g.k,0)} over</b> målet på ${nf(g.k,0)}`:ro?'Intet kaloriemål':'<button id="mfind" class="link">Find mit kaloriemål</button>'}</p><div class="maks">${mak('p','Protein',sum(d,'p'),g.p)}${mak('c','Kulhydrat',sum(d,'c'),g.c)}${mak('f','Fedt',sum(d,'f'),g.f)}</div>${mgl?`<p class="mute mgl">Kulhydrat og fedt mangler for ${mgl} ${mgl===1?'ting':'ting'}.</p>`:''}`;
+ const vd=st.mad[d]?.v||0;$('mvand').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s7 7.500 7 12a7 7 0 0 1-14 0c0-4.500 7-12 7-12z"/></svg><div><b>Vand</b> <span class="num">${nf(vd/1000,2)} l</span><div class="glas" aria-hidden="true">${Array.from({length:8},(_,i)=>`<i class="${vd>=(i+1)*250?'on':''}"></i>`).join('')}</div></div>${ro?'':`<button data-w="-250" aria-label="Fjern et glas vand" ${vd?'':'disabled'}>−</button><button data-w="250" aria-label="Tilføj et glas vand, 2,5 dl">+</button>`}`;
+ $('mliste').innerHTML=Object.entries(MT).map(([k,n])=>{const X=l.map((x,i)=>[x,i]).filter(([x])=>mt(x)===k),s=f=>X.reduce((a,[x])=>a+(x[f]||0),0);const G=!X.length&&!ro?sidste(d,k):null;return`<section class="card l"><div class="mth"><svg viewBox="0 0 24 24" aria-hidden="true">${IK[k]}</svg><div><h2>${n}</h2>${X.length?`<small>${nf(s('k'),0)} kcal, ${nf(s('p'),0)} g protein</small>`:ro?'<small>Intet skrevet ind</small>':''}</div>${ro?'':`<button data-m="${k}" aria-label="Tilføj til ${n.toLowerCase()}"><span aria-hidden="true">+</span></button>`}</div>${X.length?`<ul class="ml">${X.map(([x,i])=>`<li><button data-n="${i}" ${ro?'disabled':''}><span><b>${esc(x.n)}</b><small>${x.g?nf(x.g,0)+' g, ':''}${nf(x.p,0)} g protein</small></span><span class="num">${nf(x.k,0)} kcal</span></button></li>`).join('')}</ul>${!ro&&X.length>1&&X.every(([x])=>x.g)?`<button class="link mfast" data-fast="${k}">Gem som fast ret</button>`:''}`:G?`<button class="mgen" data-gen="${k}"><span><b>Gentag fra ${G[0]===shift(today(),-1)?'i går':G[0]===shift(d,-1)?'dagen før':fd(G[0],{weekday:'long'})}</b><small>${esc(G[1].map(x=>x.n).join(', '))}</small></span><span class="num">${nf(G[1].reduce((a,x)=>a+x.k,0),0)} kcal</span></button>`:''}</section>`}).join('');
+ const e=m7==='p'?'g':'kcal',mm=g[m7],U=Array.from({length:7},(_,i)=>{const x=shift(today(),i-6);return[x,Math.round(sum(x,m7))]}),mx=Math.max(mm,...U.map(u=>u[1]),1),H=76,V=U.slice(0,6).filter(u=>u[1]);$('mugew').hidden=!U.some(([x])=>L(x).length);
+ document.querySelectorAll('#m7v button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===m7));
+ $('mad7').innerHTML=U.map(([x,v])=>`<div class="${v?'':'nul'}"><i style="height:${v?Math.max(20,v/mx*H):2}px">${v?`<b>${v}</b>`:''}</i>${x===today()?'I dag':cap(fd(x,{weekday:'short'}).slice(0,3))}</div>`).join('')+(mm?`<hr style="bottom:${19.5+mm/mx*H}px">`:'');
+ $('msnit').textContent=[V.length>1?`I snit ${nf(V.reduce((s,u)=>s+u[1],0)/V.length,0)} ${e} om dagen før i dag.`:'',mm?`Stregen er dit mål på ${nf(mm,0)} ${e}.`:''].join(' ');
+ $('mmaal').hidden=ro;$('mmt').textContent=(g.p&&A.pref().mp==null?'Proteinmålet er et forslag på 1,8 g pr. kilo, du vejer. ':'')+(g.k?`Af ${nf(g.k,0)} kcal er resten fordelt med ${nf(g.f,0)} g fedt (30 %) og ${nf(g.c,0)} g kulhydrat.`:'');for(const[i,v]of[['madp',g.p],['madk',g.k]])if(document.activeElement!==$(i))$(i).value=v||''}
+const gaa=d=>{dag=d>=today()?'':d;tegnDag()};$('mtil').onclick=()=>gaa(shift(d0(),-7));$('mfrem').onclick=()=>gaa(shift(d0(),7));$('muge').onclick=e=>{const b=e.target.closest('[data-d]');if(b)gaa(b.dataset.d)};
+$('m7v').onclick=e=>{if(e.target.dataset.k){m7=e.target.dataset.k;tegnDag()}};$('mtal').onclick=e=>{if(e.target.id==='mfind'){$('mmaal').open=$('mber').open=true;$('mber').scrollIntoView({block:'start',behavior:'smooth'})}};
+$('mvand').onclick=e=>{const w=e.target.closest('[data-w]')?.dataset.w;if(!w||!A.ready())return;const d=d0();gemDag(d,[...L(d)],Math.min(10000,Math.max(0,(st.mad[d]?.v||0)+ +w)))};
+function gentag(k){const d=d0(),G=sidste(d,k);if(!G)return;const N=G[1].map((x,i)=>({...x,m:k,t:Date.now()+i}));gemDag(d,[...L(d),...N]);toast(`${MT[k]} er tilføjet`,()=>gemDag(d,L(d).filter(x=>!N.some(n=>n.t===x.t&&n.n===x.n))))}
+/* en fast ret er en almindelig vare, hvor hele retten er én portion */
+function fast(k){const X=L(d0()).filter(x=>mt(x)===k),g=X.reduce((s,x)=>s+x.g,0),S=f=>X.reduce((s,x)=>s+(af(x,f)||0),0)/g*100,hel=f=>X.every(x=>af(x,f)!=null)?r1(S(f)):undefined;nyVare({k:r1(S('k')),p:r1(S('p')),c:hel('c'),t:hel('f'),s:Math.round(g),fast:1},`${X.map(x=>x.n).join(', ')}. Giv retten et navn, så ligger den under dine varer næste gang. Tallene er pr. 100 g.`)}
+$('mliste').onclick=e=>{const t=e.target.closest('[data-m]');if(t){if(!A.ready())return;maalt=t.dataset.m;q='';net=null;$('msoeg').value='';location.hash='spis';return}const gt=e.target.closest('[data-gen]')?.dataset.gen,ft=e.target.closest('[data-fast]')?.dataset.fast;if(gt||ft){if(A.ready())gt?gentag(gt):fast(ft);return}const b=e.target.closest('[data-n]');if(!b||!A.ready())return;const n=+b.dataset.n,x=L(d0())[n];if(x.g)aabn(x.v||'',{n:x.n,k:x.k/x.g*100,p:x.p/x.g*100,...(af(x,'c')!=null?{c:af(x,'c')/x.g*100}:{}),...(af(x,'f')!=null?{t:af(x,'f')/x.g*100}:{})},x.g,n);else hurtig(n)};
 $('madf').onsubmit=e=>{e.preventDefault();if(!A.ready())return;const p=Math.round(tal($('madp').value)||0),k=Math.round(tal($('madk').value)||0);if(p>500||k>15000)return toast('Tjek tallene. Protein er i gram pr. dag.');document.activeElement?.blur();$('mmaal').open=false;A.setPref({mp:p,mk:k});toast('Målene er gemt')};
+/* Mifflin-St Jeor gange aktivitet. Alder og højde bruges kun her og gemmes ikke */
+function beregn(){const a=tal($('mba').value),h=tal($('mbh').value),w=tal($('mbw').value),u=a<18,m=u&&$('mbm').value==='-350'?0:+$('mbm').value;if(!(a>=13&&a<=100&&h>=120&&h<=230&&w>=35&&w<=250)){$('mbr').textContent='Skriv alder, højde og vægt.';$('mbg').hidden=true;return 0}
+ const f=$('mbk').value,hv=(10*w+6.25*h-5*a+(f==='m'?5:-161))*+$('mbak').value,k=Math.max(f==='m'?1500:1200,Math.round((hv+m)/50)*50);$('mbr').textContent=`Cirka ${nf(k,0)} kcal om dagen. Du holder vægten på omkring ${nf(Math.round(hv/50)*50,0)}. Det er et skøn, så følg din vægt og juster.`+(u&&$('mbm').value==='-350'?' Under 18 regner appen ikke med vægttab.':'');$('mbg').hidden=false;return k}
+$('mbf').oninput=beregn;$('mber').ontoggle=()=>{if($('mber').open){if(!$('mbw').value)$('mbw').value=nf(maal().w||'',1);beregn()}};$('mbf').onsubmit=e=>{e.preventDefault();const k=beregn();if(!k||!A.ready())return;document.activeElement?.blur();A.setPref({mk:k});$('mber').open=$('mmaal').open=false;toast('Kaloriemålet er gemt');A.draw();$('main').scrollTop=0};
 /* find mad */
 function mine(){const M={};for(const[i,v]of Object.entries(andre))if(v&&!v.b)M[i]={...v,f:0,at:0};Object.assign(M,st.varer);return Object.entries(M).filter(([,v])=>v&&v.n).sort((a,b)=>(b[1].f||0)-(a[1].f||0)||(b[1].at||0)-(a[1].at||0))}
 function tegnFind(){if(A.RO())return location.replace('#mad');$('mspish').textContent='Tilføj til '+MT[nu()].toLowerCase();const w=norm(q).split(/\s+/).filter(Boolean),pas=([,v])=>{const t=norm(v.n+' '+(v.m||''));return w.every(x=>t.includes(x))},M=mine(),ko=erKode(q);
- const a=w.length?M.filter(pas):M.slice(0,visAlle?300:12),b=B.filter(([i])=>!st.varer[i]).filter(x=>!w.length||pas(x));
+ const a=w.length?M.filter(pas):M.slice(0,visAlle?300:12),b=B.map(([i,v])=>[i,{...v,f:0}]).filter(([i])=>!st.varer[i]).filter(x=>!w.length||pas(x));
  $('mminew').hidden=!a.length;$('mminh').textContent=w.length?'Dine varer':'Seneste og favoritter';$('mmine').innerHTML=a.map(raekke).join('');$('mflere').hidden=!!w.length||visAlle||M.length<=12;
  $('mbasw').hidden=!b.length||ko;$('mbas').innerHTML=(w.length||visAlle||!M.length?b:b.slice(0,8)).map(raekke).join('');$('mbflere').hidden=!!w.length||visAlle||!M.length;
  $('mnet').hidden=!ko&&q.trim().length<3;$('mnet').disabled=!!soeger;$('mnet').textContent=soeger?'Søger …':ko?'Slå stregkoden op':'Søg efter flere varer';
@@ -120,8 +142,8 @@ const klik=e=>{const b=e.target.closest('[data-v]');if(!b||!A.ready())return;con
 $('mnet').onclick=()=>erKode(q)?slaaOp(kode(q)):soegNet();$('mback').onclick=()=>location.hash='mad';
 async function off(u){const c=new AbortController,t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(OFF+u,{signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(r.status===404)return null;if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
 /* tallene er skrevet ind af frivillige, så det umulige sorteres fra */
-function fraOff(p){const N=p.nutriments||{},kj=N['energy-kj_100g']??N.energy_100g;let k=N['energy-kcal_100g']??(kj!=null?kj/4.184:null),pr=N.proteins_100g;k=k==null||k===''?null:+k;pr=pr==null||pr===''?null:+pr;if(!(k>=0&&k<=950))k=null;if(!(pr>=0&&pr<=100)||k!=null&&pr*4>k*1.25+8)pr=null;const s=+p.serving_quantity;
- return{n:String(p.product_name_da||p.product_name||'').trim().slice(0,80),m:String(p.brands||'').split(',')[0].trim().slice(0,40),k:k==null?null:r1(k),p:pr==null?null:r1(pr),...(s>0&&s<=1500?{s:Math.round(s)}:{})}}
+function fraOff(p){const N=p.nutriments||{},kj=N['energy-kj_100g']??N.energy_100g;let k=N['energy-kcal_100g']??(kj!=null?kj/4.184:null),pr=N.proteins_100g;k=k==null||k===''?null:+k;pr=pr==null||pr===''?null:+pr;if(!(k>=0&&k<=950))k=null;if(!(pr>=0&&pr<=100)||k!=null&&pr*4>k*1.25+8)pr=null;const mk=v=>v!=null&&v!==''&&+v>=0&&+v<=100?r1(+v):undefined,c=mk(N.carbohydrates_100g),t=mk(N.fat_100g),s=+p.serving_quantity;
+ return{n:String(p.product_name_da||p.product_name||'').trim().slice(0,80),m:String(p.brands||'').split(',')[0].trim().slice(0,40),k:k==null?null:r1(k),p:pr==null?null:r1(pr),...(c!=null?{c}:{}),...(t!=null?{t}:{}),...(s>0&&s<=1500?{s:Math.round(s)}:{})}}
 const FE='fields=code,product_name,product_name_da,brands,nutriments,serving_quantity';
 async function slaaOp(c){const v=vare(c);if(v)return aabn(c,v);if(soeger)return;const g=++nr;soeger=g;tegnFind();toast('Slår stregkoden op …');let r,fejl=0;try{r=await off(`/api/v2/product/${c}?${FE}`)}catch{fejl=1}if(soeger!==g)return;soeger=0;if($('v-spis').hidden)return;tegnFind();$('toast').hidden=true;
  if(fejl)return nyVare({c},navigator.onLine?'Varedatabasen svarer ikke lige nu. Skriv tallene fra pakken, eller prøv igen om lidt.':'Du har ikke net. Skriv tallene fra pakken, så husker appen varen.');
@@ -130,23 +152,25 @@ let nr=0;
 async function soegNet(){if(soeger)return;const g=++nr,s=q.trim();soeger=g;tegnFind();let r=null,ok=false;for(let i=0;i<2&&!ok&&soeger===g;i++)try{r=await off(`/cgi/search.pl?search_terms=${encodeURIComponent(s)}&search_simple=1&action=process&json=1&page_size=30&tagtype_0=countries&tag_contains_0=contains&tag_0=denmark&${FE}`);ok=true}catch{if(!i)await new Promise(f=>setTimeout(f,1500))}
  if(soeger!==g)return;soeger=0;if(ok&&q.trim()===s)net=(r?.products||[]).map(p=>[kode(p.code||''),fraOff(p)]).filter(([c,v])=>c&&v.n&&v.k!=null&&v.p!=null);if(!ok)toast('Søgningen er optaget lige nu. Prøv igen om lidt, eller scan stregkoden.');if(!$('v-spis').hidden)tegnFind()}
 /* mængde */
-const regn=()=>{const g=tal($('mg').value)||0;return{g,k:r1(valg.v.k*g/100),p:r1(valg.v.p*g/100)}};
+const regn=()=>{const g=tal($('mg').value)||0;return{g,k:r1(valg.v.k*g/100),p:r1(valg.v.p*g/100),...(valg.v.c!=null?{c:r1(valg.v.c*g/100)}:{}),...(valg.v.t!=null?{f:r1(valg.v.t*g/100)}:{})}};
 function aabn(i,v,g,n=-1){const o=st.varer[i]||{};valg={i,v,n,d:d0()};$('mvh').textContent=v.n;$('mvs').textContent=(v.m?v.m+'. ':'')+pr(v)+'.'+(v.b?' Cirkatal.':'');const S=[...new Set([o.g,v.s,100].filter(Boolean))];$('mg').value=nf(g||S[0],0).replace(/\./g,'');$('mch').innerHTML=S.map(x=>`<button type="button" data-g="${x}">${x===v.s?'Portion, ':x===o.g?'Som sidst, ':''}${x} g</button>`).join('');
- $('mvm').value=n>=0?mt(L(d0())[n]):nu();$('mok').textContent=n>=0?'Gem ændringen':'Tilføj';$('mslet').hidden=n<0;$('mfav').hidden=n>=0||!i;$('mfav').setAttribute('aria-pressed',!!o.f);$('mfav').textContent=o.f?'★ Favorit':'☆ Gør til favorit';$('mret').hidden=n>=0||!i;opd();vis('mvd')}
-function opd(){const r=regn();$('mvsum').innerHTML=`<b class="num">${nf(r.k,0)}</b> kcal <b class="num">${nf(r.p,1)}</b> g protein`}
+ $('mvm').value=n>=0?mt(L(d0())[n]):nu();$('mok').textContent=n>=0?'Gem ændringen':'Tilføj';$('mslet').hidden=n<0;$('mfav').hidden=n>=0||!i;$('mfav').setAttribute('aria-pressed',!!o.f);$('mfav').textContent=o.f?'★ Favorit':'☆ Gør til favorit';$('mret').hidden=n>=0||!i;opd();vis('mvd');if(n<0&&!net?.some(x=>x[1]===v))berig(i,v)}
+/* varer gemt før kulhydrat og fedt kom med: hent de to tal, hvis varen ellers er den samme */
+async function berig(i,v){if(!erKode(i)||v.c!=null&&v.t!=null||!navigator.onLine)return;try{const x=fraOff((await off(`/api/v2/product/${i}?${FE}`))?.product||{});if(x.k==null||Math.abs(x.k-v.k)>Math.max(3,v.k*.03))return;if(x.c!=null)v.c??=x.c;if(x.t!=null)v.t??=x.t;if(valg?.v===v&&$('mvd').open)opd()}catch{}}
+function opd(){const r=regn();$('mvsum').innerHTML=`<b class="num">${nf(r.k,0)}</b> kcal <b class="num">${nf(r.p,1)}</b> g protein${r.c!=null&&r.f!=null?`<small>${nf(r.c,1)} g kulhydrat og ${nf(r.f,1)} g fedt</small>`:''}`}
 $('mg').oninput=opd;$('mg').onfocus=()=>$('mg').select();$('mch').onclick=e=>{const g=e.target.dataset.g;if(g){$('mg').value=g;opd()}};$('mvx').onclick=()=>$('mvd').close();
 $('mfav').onclick=()=>{const f=$('mfav').getAttribute('aria-pressed')!=='true';$('mfav').setAttribute('aria-pressed',f);$('mfav').textContent=f?'★ Favorit':'☆ Gør til favorit'};
-const rens=v=>({n:v.n,k:v.k,p:v.p,...(v.m?{m:v.m}:{}),...(v.s?{s:v.s}:{}),...(v.b?{b:1}:{})});
+const rens=v=>({n:v.n,k:v.k,p:v.p,...(v.c!=null?{c:v.c}:{}),...(v.t!=null?{t:v.t}:{}),...(v.m?{m:v.m}:{}),...(v.s?{s:v.s}:{}),...(v.b?{b:1}:{})});
 $('mvf').onsubmit=e=>{e.preventDefault();if(!valg||!A.ready())return;const r=regn(),{i,v,n,d}=valg;if(!r.g||r.g>5000)return ups('mvd','Skriv, hvor mange gram du spiste.');const l=[...L(d)];
  if(n>=0)l[n]={...l[n],...r,m:$('mvm').value};else{l.push({n:v.n,...r,m:$('mvm').value,...(i?{v:i}:{}),t:Date.now()});if(i)gemVare(i,{...rens(v),g:r.g,at:Date.now(),f:$('mfav').getAttribute('aria-pressed')==='true'?1:0})}
  $('mvd').close();gemDag(d,l);toast(n>=0?'Ændringen er gemt':`${v.n} er tilføjet til ${MT[$('mvm').value].toLowerCase()}`);if(n<0){dag=d===today()?'':d;location.hash='mad'}};
 function slet(n,d){const l=L(d),x=l[n];if(!x)return;gemDag(d,l.filter((_,i)=>i!==n));toast(`${x.n} er slettet`,()=>{const m=[...L(d)];m.splice(n,0,x);gemDag(d,m)})}
 $('mslet').onclick=()=>{$('mvd').close();slet(valg.n,valg.d)};
 /* egne varer. Tal fra pakken gælder pr. 100 g */
-let ny=null;function nyVare(x,t=''){ny=x;$('mnh').textContent=x.ret?'Ret varen':'Ny vare';$('mnt').textContent=t||'Tallene står på pakken under Næringsindhold pr. 100 g.';$('mnn').value=x.n||'';$('mnk').value=x.k!=null?nf(x.k,1).replace(/\./g,''):'';$('mnp').value=x.p!=null?nf(x.p,1):'';$('mns').value=x.s||'';vis('mnd')}
+let ny=null;function nyVare(x,t=''){ny=x;$('mnh').textContent=x.fast?'Fast ret':x.ret?'Ret varen':'Ny vare';$('mnt').textContent=t||'Tallene står på pakken under Næringsindhold pr. 100 g.';$('mnn').value=x.n||'';$('mnk').value=x.k!=null?nf(x.k,1).replace(/\./g,''):'';$('mnp').value=x.p!=null?nf(x.p,1):'';$('mns').value=x.s||'';$('mnc').value=x.c!=null?nf(x.c,1):'';$('mnf2').value=x.t!=null?nf(x.t,1):'';$('mngem').textContent=x.fast?'Gem retten':'Gem varen';vis('mnd')}
 $('mret').onclick=()=>{const{i,v}=valg;$('mvd').close();nyVare({...v,c:i,ret:1})};$('mnyv').onclick=()=>nyVare(erKode(q)?{c:kode(q)}:{n:q.trim()});$('mnx').onclick=()=>$('mnd').close();
-$('mnf').onsubmit=e=>{e.preventDefault();if(!A.ready())return;const n=$('mnn').value.trim(),k=tal($('mnk').value),p=tal($('mnp').value),s=Math.round(tal($('mns').value)||0);if(!n)return ups('mnd','Skriv, hvad varen hedder.');if(k==null||k>950)return ups('mnd','Skriv kalorier (kcal) pr. 100 g. Det er højst 900.');if(p==null||p>100)return ups('mnd','Skriv protein i gram pr. 100 g.');if(p*4>k*1.25+8)return ups('mnd','Tallene passer ikke sammen. Tjek, at du har skrevet kcal og ikke kJ.');
- const i=ny.c||'v'+Date.now().toString(36),o={n,k,p,at:Date.now(),...(ny.m?{m:ny.m}:{})};st.varer[i]={...(st.varer[i]||{})};delete st.varer[i].b;if(s)o.s=s;else delete st.varer[i].s;gemVare(i,o);$('mnd').close();net=null;tegnFind();aabn(i,st.varer[i])};
+$('mnf').onsubmit=e=>{e.preventDefault();if(!A.ready())return;const n=$('mnn').value.trim(),k=tal($('mnk').value),p=tal($('mnp').value),s=Math.round(tal($('mns').value)||0);if(!n)return ups('mnd','Skriv, hvad varen hedder.');if(k==null||k>950)return ups('mnd','Skriv kalorier (kcal) pr. 100 g. Det er højst 900.');if(p==null||p>100)return ups('mnd','Skriv protein i gram pr. 100 g.');const kh=$('mnc').value.trim()?tal($('mnc').value):undefined,fe=$('mnf2').value.trim()?tal($('mnf2').value):undefined;if(kh===null||kh>100||fe===null||fe>100)return ups('mnd','Kulhydrat og fedt er i gram pr. 100 g. Lad felterne stå tomme, hvis du ikke kender tallene.');if(p*4>k*1.25+8)return ups('mnd','Tallene passer ikke sammen. Tjek, at du har skrevet kcal og ikke kJ.');
+ const i=ny.c||'v'+Date.now().toString(36),o={n,k,p,at:Date.now(),...(ny.m?{m:ny.m}:{})};st.varer[i]={...(st.varer[i]||{})};delete st.varer[i].b;for(const[a,b]of[['c',kh],['t',fe]])if(b!=null)o[a]=b;else delete st.varer[i][a];if(s)o.s=s;else delete st.varer[i].s;gemVare(i,o);$('mnd').close();net=null;if(ny.fast)return toast(`${n} ligger nu under dine varer`);tegnFind();aabn(i,vare(i))};
 /* hurtig: kun tal, fx når man spiser ude */
 let hn=-1;function hurtig(n=-1){hn=n;const x=n>=0?L(d0())[n]:{};$('mhn').value=x.n&&x.n!=='Hurtig tilføjelse'?x.n:'';$('mhk').value=x.k??'';$('mhp').value=x.p??'';$('mhm').value=n>=0?mt(x):nu();$('mhs').hidden=n<0;vis('mhd')}
 $('mhur').onclick=()=>hurtig();$('mhx').onclick=()=>$('mhd').close();$('mhs').onclick=()=>{$('mhd').close();slet(hn,d0())};
@@ -171,5 +195,5 @@ $('mscan').onclick=()=>{if(A.ready())start()};$('mskx').onclick=stop;$('mskd').a
 $('mlys').onclick=()=>{const p=$('mlys').getAttribute('aria-pressed')!=='true';strm?.getVideoTracks()[0]?.applyConstraints({advanced:[{torch:p}]}).then(()=>$('mlys').setAttribute('aria-pressed',p)).catch(()=>{$('mlys').hidden=true})};
 $('mfoto').onclick=()=>$('mfil').click();$('mfil').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('mskt').textContent='Læser billedet …';try{const Z=await laeser(),b=await createImageBitmap(f),r=await laesBillede(Z,b);if(r){stop();return slaaOp(r)}$('mskt').textContent='Der var ingen stregkode at læse. Prøv tættere på og med mere lys.'}catch{$('mskt').textContent='Billedet kan ikke læses. Tast tallene under stregkoden i stedet.'}};
 $('mtast').onclick=()=>{stop();$('msoeg').focus()};
-window.MAD={andre:v=>{andre=v||{};if(!$('v-spis').hidden)tegnFind()},nulstil(){stop();dag=q=maalt='';net=null;soeger=0;valg=ny=null;andre={};visAlle=false;$('msoeg').value='';$('madp').value=$('madk').value='';$('mmaal').open=false},tegn(v){if(v!=='spis'&&$('mskd').open)stop();if(v==='mad'){maalt='';tegnDag()}if(v==='spis')tegnFind()}};
+window.MAD={andre:v=>{andre=v||{};if(!$('v-spis').hidden)tegnFind()},nulstil(){stop();dag=q=maalt='';net=null;soeger=0;valg=ny=null;andre={};visAlle=false;$('msoeg').value='';$('madp').value=$('madk').value='';$('mmaal').open=$('mber').open=false;for(const i of['mba','mbh','mbw'])$(i).value='';m7='p'},tegn(v){if(v!=='spis'&&$('mskd').open)stop();if(v==='mad'){maalt='';tegnDag()}if(v==='spis')tegnFind()}};
 })();

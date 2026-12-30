@@ -92,7 +92,7 @@ $('m3p').onclick=e=>{if(e.target.closest('#m3x'))return vaelg(valgt);const b=e.t
 $('m3r').onclick=e=>{const v=e.target.dataset.v;if(v)P?.turnTo(+v)};
 /* ---- én øvelse i 3D ---- */
 let Q=null,oid='',ox='',nr=0,fejl='';
-async function vis(i,x){oid=i;ox=x||'';const no=(st.ex[ox]?.note||'').trim();$('o3n').textContent=no;$('o3n').hidden=!no;$('o3a').hidden=!ox;fejl='';const g=++nr,k=K[i];$('o3h').textContent=st.ex[x]?.name||k[0];$('o3u').textContent=x&&st.ex[x]&&st.ex[x].name.toLowerCase()!==k[0].toLowerCase()?`Vist som: ${k[0]}`:'';$('o3m').innerHTML=X.M[i].slice().sort((a,b)=>b[1]-a[1]).map(([n,s])=>`<li><span>${n}</span><i style="--s:${s*100}%"></i><small>${s>=.8?'Meget':s>=.45?'En del':'Lidt'}</small></li>`).join('');$('o3t').textContent='Henter øvelsen …';$('o3c').classList.remove('klar');
+async function vis(i,x){oid=i;ox=x||'';const no=(st.ex[ox]?.note||'').trim();$('o3n').textContent=no;$('o3n').hidden=!no;fejl='';const g=++nr,k=K[i];$('o3h').textContent=st.ex[x]?.name||k[0];$('o3u').textContent=x&&st.ex[x]&&st.ex[x].name.toLowerCase()!==k[0].toLowerCase()?`Vist som: ${k[0]}`:'';$('o3m').innerHTML=X.M[i].slice().sort((a,b)=>b[1]-a[1]).map(([n,s])=>`<li><span>${n}</span><i style="--s:${s*100}%"></i><small>${s>=.8?'Meget':s>=.45?'En del':'Lidt'}</small></li>`).join('');$('o3t').textContent='Henter øvelsen …';$('o3c').classList.remove('klar');
  $('o3f').innerHTML=(FEJL[i]||[]).map(([a,r,n])=>`<button data-f="${a}" data-r="${r}" aria-pressed="false">${n}</button>`).join('');fejlVis();if(!$('o3d').open){$('o3d').showModal();$('o3d').scrollTop=0}
  try{if(!kan)throw 1;const M=await motor();if(g!==nr)return;Q??=new M($('o3c'),{data:B,accent:mrk,turn:true,onFrame:f=>{if(!skub){const e=$('o3l');e.max=Q?Q.frames-1:100;e.value=f}}});Q.play();Q.speed=1;knap();if(!await Q.load(i,koen(),X.M[i].map(m=>m[1]))||g!==nr)return;$('o3t').textContent='';$('o3c').classList.add('klar')}
  catch(e){if(g===nr)$('o3t').textContent=e===1?'Telefonen kan ikke vise 3D. Opdatér den til den nyeste iOS.':navigator.onLine?'Øvelsen kan ikke hentes lige nu. Luk, og prøv igen.':'Øvelsen er ikke hentet endnu. Den kræver net første gang.'}}
@@ -104,7 +104,7 @@ $('o3l').oninput=()=>{if(!Q)return;skub=true;Q.pause();Q.seek(+$('o3l').value);s
 $('o3p').onclick=()=>{Q?.playing?Q.pause():Q?.play();knap()};$('o3s').onclick=()=>{if(Q)Q.speed=Q.speed<1?1:.4;knap()};$('o3x').onclick=()=>$('o3d').close();
 /* figuren standses, når vinduet lukkes, så telefonen ikke arbejder videre */
 $('o3d').addEventListener('close',()=>{nr++;Q?.pause()});
-$('tg3').onclick=()=>{const x=window.TEGN.aaben();$('tgd').close();vis(klip(x),x)};$('o3a').onclick=()=>{const x=ox;$('o3d').close();window.TEGN.billede(x)};
+$('tg3').onclick=()=>{const x=window.TEGN.aaben();$('tgd').close();vis(klip(x),x)};
 /* dagens øvelser hentes stille på forhånd, så de også kan ses uden net i centeret */
 const HT=new Set;let hg=false;async function forud(X){if(hg||!kan||!navigator.serviceWorker?.controller)return;hg=true;const h=async u=>{if(HT.has(u))return null;const r=await fetch(`${B}/${u}`);if(!r.ok)throw 0;const b=await r.blob();HT.add(u);return b};
  try{const s=koen();await h(`afspil.js?v=${VER}`);await h(s+'.jpg');for(const i of new Set(X.map(klip).filter(Boolean))){if(!navigator.onLine)break;const b=await h(`k/${i}-${s}.gz`);if(!b)continue;const a=await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new DataView(a).getUint32(4,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(a,8,n-8)));

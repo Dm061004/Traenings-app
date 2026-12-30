@@ -5,6 +5,21 @@ on:
 permissions: { contents: write }
 concurrency: iphone
 jobs:
+  xcode:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Byg i Xcode
+        run: |
+          cd iphone
+          xcodebuild -project Traening.xcodeproj -scheme Traening -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM=PROEVE1234 build | grep -E "error|warning|BUILD"
+          A="$RUNNER_TEMP/dd/Build/Products/Debug-iphoneos/Traening.app"; ls "$A"; plutil -p "$A/Info.plist" | grep -E "Identifier|Background|Icon|location"
+      - name: Læg projektet op
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir Traening-Xcode && cp -R iphone/{Traening.xcodeproj,App.swift,Proeve.swift,Info.plist} iphone/Ikon60x60@*.png Traening-Xcode/
+          zip -qr Traening-Xcode.zip Traening-Xcode && gh release upload iphone Traening-Xcode.zip --clobber
   byg:
     runs-on: macos-latest
     timeout-minutes: 25

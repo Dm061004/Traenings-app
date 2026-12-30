@@ -15,6 +15,7 @@ Træningsapp på dansk til to profiler. Appen gemmer på telefonen og synkronise
 - `madfrem.js`: Mad, Fremskridt (kalorier, næringsstoffer, makroer, vægt, skridt) og motion på dagen
 - Løb: en hjemmeside får ingen GPS på iPhone, når telefonen er låst. Lommeskærmen i `loeb.js` holder skærmen tændt, sort og låst for tryk. Huller i GPS'en gemmes i `gab` og tegnes stiplet
 - `krop3d.js` og `krop/`: kroppen i 3D under Krop. Kropsmodellen er fra [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0), pakket som en normal krop og fire yderformer pr. køn
+- `oev3d.js` og `oev/`: muskelkroppen under Muskler og øvelserne i 3D. Figurer, bevægelser og udstyr er fra [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises) (MIT), maskinerne fra [gym3d](https://github.com/devteamdrew/gym3d) (MIT). `oev/afspil.js` er en tilrettet udgave af deres afspiller pakket med three.js (MIT); kilden ligger i `oev/kilde/`. Ved ændringer i `oev/` skal `VER` i `oev3d.js` op, og filer, der ændrer indhold, skal have nyt navn, for telefonerne gemmer dem
 - `mad.js`, `mad.css` og `skan/`: kalorier og protein med stregkodescanner. `skan/` er zxing-wasm 3.1.9 (MIT). Varer slås op i Open Food Facts (ODbL). Fedttyper, kolesterol, kalium, vitaminer og mineraler for almindelig mad er fra USDA FoodData Central, SR Legacy 2018 (public domain), omregnet til de danske varer; retter er blandet af deres råvarer
 - `database/overland/index.ts`: Supabase Edge Function `overland` (uden JWT-tjek), som modtager ture fra appen Overland
 

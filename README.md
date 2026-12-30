@@ -9,7 +9,8 @@ Træningsapp på dansk til to profiler. Appen gemmer på telefonen og synkronise
 - `stempel.py`: køres efter hver ændring, så telefonerne opdager den nye version
 - `sw.js`: gør, at appen kan åbnes uden net
 - `konfiguration.js`: databasens adresse og offentlige nøgle
-- `database/opsaetning.sql`: køres i Supabase under SQL Editor
+- `database/opsaetning.sql` og derefter `database/overland.sql`: køres i Supabase under SQL Editor
+- `database/overland/index.ts`: Supabase Edge Function `overland` (uden JWT-tjek), som modtager ture fra appen Overland
 
 Koder sættes i Supabase under SQL Editor (mindst 8 tegn), aldrig i en fil her:
 

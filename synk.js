@@ -37,6 +37,7 @@ const db={collection:path=>{const[p,c]=path.split('/');return{
   onSnapshot(f){const l={p,c,f};lyt.add(l);setTimeout(()=>{if(lyt.has(l))f({docs:vis(p,c),metadata:{fromCache:!D(p).hentet}})},0);clearTimeout(db.t);db.t=setTimeout(()=>K.url&&synk(p),10);return()=>lyt.delete(l)},
   doc:id=>{const s=async v=>{if(!tok(p))throw{code:'invalid_argument'};laeg(p,c+'/'+id,v);status();if(K.url)synk(p)};return{set:v=>s(JSON.parse(JSON.stringify(v))),delete:()=>s(null)}}}}};
 window.SYNK={klar:()=>!!K.url,kan:p=>!!tok(p),kig:()=>P.some(tok),venter:p=>Object.keys(Q(p)).length,fejl:()=>fejl,meld:f=>meld.add(f),synk,
+  async kald(p,n,a={}){const t=tok(p);if(!t||!K.url)return null;try{const r=await rpc(n,{n:t,...a});return r?.fejl?null:r}catch{return null}},
   async logInd(p,k){let r;try{r=await rpc('log_ind',{p,k})}catch{return'net'}if(r.fejl)return r.fejl;L.setItem('tl:n:'+p,r.noegle);navigator.storage?.persist?.();return''}};
 window.claude={use:async n=>n==='db'?db:n==='user'?{id:async()=>'lokal',isOwner:async()=>true}:null};
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js');

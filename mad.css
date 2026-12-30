@@ -29,7 +29,7 @@ nav{display:flex}nav a{flex:1 1 auto;padding:0 2px}@media(max-width:380px){nav a
 .ml .sw{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.ml .sw::-webkit-scrollbar{display:none}.ml .sw>button{flex:0 0 100%;scroll-snap-align:start;outline-offset:-3px}.ml .sw>.msl,#mliste .sw:last-child>.msl{flex:0 0 88px;width:88px;display:grid;grid-template-columns:auto;place-items:center;place-content:center;padding:0;margin:4px 0 4px 12px;min-height:50px;border-radius:14px;background:#c0341d;color:#fff;font-weight:600;scroll-snap-align:end}
 #mbf .to{align-items:end}.mbhj{font-size:14px;margin:-6px 0 0}#mbr .num{font-size:32px}#mbd{margin:0}#mbd div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#mbd dd{margin:0;white-space:nowrap}#mbd .ialt{font-weight:600}#mbd p{font-size:14px;margin:8px 0 0}
 .ml .mnote{display:block;color:var(--ink);font-style:italic}#kopw{margin-top:12px;display:grid;gap:10px}#kopw h2,#kopw p{margin:0}#kopdlg{width:min(460px,calc(100% - 20px))}#kopdlg[open]{display:grid;gap:12px}
-/* GIF'erne er kun 180 punkter, så de vises små, og en let udglatning fjerner prikkerne */
-#tgb.gif{background:#fff;height:224px}#tgb.gif #tga,#tgb.gif #tgc{display:none}#tgb #tgg{position:absolute;inset:0;margin:auto;width:200px;height:200px;opacity:1;filter:blur(.45px) contrast(1.12)}#tgg[hidden]{display:none}
+/* GIF'erne er kun 180 punkter, så de vises ikke i fuld bredde */
+#tgb.gif{background:#fff;height:264px}#tgb.gif #tga,#tgb.gif #tgc{display:none}#tgb #tgg{position:absolute;inset:0;margin:auto;width:240px;height:240px;opacity:1}#tgg[hidden]{display:none}
 #tgk{margin:-4px 0 0;font-size:13px}
 #tgv2{margin:0;grid-template-columns:1fr 1fr}#tgv2[hidden]{display:none}

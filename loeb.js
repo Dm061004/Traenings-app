@@ -44,12 +44,27 @@ function begynd(){if(tur)return location.hash='loebnu';if(!A.ready())return toas
  tur={pid:A.pid(),slags,t0:Date.now(),foer:0,fra:Date.now(),dele:[[]]};her=null;foelg=true;sidsteFix=Date.now();husk();lyt();vaagen();location.hash='loebnu'}
 function pause(){if(!iGang())return;tur.foer=sek();tur.fra=0;husk();stopLyt();sov();gps={k:'',t:'Turen er på pause'};tegnNu()}
 function videre(){if(!tur||tur.fra)return;tur.fra=Date.now();if(tur.dele[tur.dele.length-1].length)tur.dele.push([]);sidsteFix=Date.now();husk();lyt();vaagen();tegnNu()}
-function afslut(){if(!tur)return;const m=meter(),s=Math.round(sek()),P=flad(tur);
+/* måling til gemt tur */
+function byg(t,s){const P=flad(t),m=P.length?P[P.length-1][3]:0,splits=[],b={};let f=0;for(let k=1;k*1000<=m;k++){const e=vedM(P,k*1000);splits.push(Math.round(e-f));f=e}
+ for(const x of[1000,5000,10000]){const h=hurtigst(P,x);if(h)b[x]=h}
+ return{type:t.slags,t0:t.t0,date:A.iso(new Date(t.t0)),sec:Math.round(s),m:Math.round(m),line:t.dele.filter(d=>d.length>1).map(d=>pak(tynd(d,3))),splits,best:b,...(t.hul?{hul:t.hul}:{})}}
+/* GPX-fil fra en anden app eller et ur. Tiden mellem to stykker i filen er pause */
+const TYP=[[/run|jog|løb|^9$/i,'lob'],[/walk|hik|gang|gå|^10$/i,'gang'],[/cycl|bik|ride|cykl|^1$/i,'cykel']];
+function laesGpx(txt){const x=new DOMParser().parseFromString(txt,'text/xml'),E=(e,n)=>[...e.getElementsByTagNameNS('*',n)];if(x.querySelector('parsererror')||!E(x,'trkpt').length)throw'Filen er ikke en GPX-fil med en rute.';
+ const ty=E(x,'type').find(e=>e.parentNode.localName==='trk')?.textContent.trim()||'',t={slags:TYP.find(([k])=>k.test(ty))?.[1]||slags,t0:0,dele:[],hul:0};let foer=0,m=0,alt=0;
+ for(const g of E(x,'trkseg')){const d=[];let t1=0,sidst=0;for(const e of E(g,'trkpt')){const a=+e.getAttribute('lat'),b=+e.getAttribute('lon'),n=Date.parse(E(e,'time')[0]?.textContent.trim());if(!e.hasAttribute('lat')||!(Math.abs(a)<=90&&Math.abs(b)<=180))continue;alt++;if(!n)continue;t.t0||=n;t1||=n;if(n<sidst)continue;sidst=n;
+   const s=foer+(n-t1)/1000,q=d[d.length-1];if(!q){d.push([a,b,s,m]);continue}const v=afst(q,[a,b]);if(v>=5&&s>q[2]&&v/(s-q[2])<=SL[t.slags].max){m+=v;d.push([a,b,s,m])}}
+  if(d.length){t.dele.push(d);foer+=(sidst-t1)/1000}}
+ if(!t.t0)throw alt?'Filen mangler tidspunkter, så tempoet kan ikke regnes ud.':'Filen er ikke en GPX-fil med en rute.';if(t.t0>Date.now()+864e5)throw'Turen i filen ligger i fremtiden.';if(m<50)throw'Turen i filen er under 50 meter.';return byg(t,foer)}
+$('lhent').onclick=()=>$('lfil').click();
+$('lfil').onchange=async()=>{const F=[...$('lfil').files];$('lfil').value='';if(!F.length)return;if(!A.ready())return toast('Dine data er ikke hentet endnu. Prøv igen om lidt.');const ny=[],hvem=A.pid();let fejl='',kendt=0;
+ for(const f of F)try{if(f.size>3e7)throw'Filen er for stor.';const d=laesGpx(await f.text()),i='g'+d.t0.toString(36);if(!A.ready()||A.pid()!==hvem)return;if(Object.values(st.runs).some(o=>o&&Math.abs(o.t0-d.t0)<6e4)){kendt++;continue}st.runs[i]=d;A.write('runs',i);ny.push(i)}catch(e){fejl=typeof e==='string'?e:'Filen kunne ikke læses.'}
+ if(!ny.length)return toast(fejl||'Turen er allerede hentet.');if(!tur)slags=st.runs[ny[0]].type;if(ny.length===1){aaben=ny[0];location.hash='tur'}else A.draw();
+ toast((ny.length===1?'Turen er hentet':`${ny.length} ture er hentet`)+(fejl?'. En fil kunne ikke læses.':''),()=>{for(const i of ny){delete st.runs[i];A.write('runs',i)}location.hash='loeb';A.draw()})};
+function afslut(){if(!tur)return;const m=meter(),s=sek();
  if(m<50){return toast('Turen er under 50 meter og kan ikke gemmes. Fortsæt, eller slet den.')}
  if(!A.ready()||A.pid()!==tur.pid)return toast('Turen ligger på telefonen, men kan ikke gemmes endnu. Log ind i din egen profil, og prøv igen.');
- const id='t'+tur.t0.toString(36),splits=[];let f=0;for(let k=1;k*1000<=m;k++){const e=vedM(P,k*1000);splits.push(Math.round(e-f));f=e}
- const b={};for(const x of[1000,5000,10000]){const h=hurtigst(P,x);if(h)b[x]=h}
- st.runs[id]={type:tur.slags,t0:tur.t0,date:A.iso(new Date(tur.t0)),sec:s,m:Math.round(m),line:tur.dele.filter(d=>d.length>1).map(d=>pak(tynd(d,3))),splits,best:b,...(tur.hul?{hul:tur.hul}:{})};
+ const id='t'+tur.t0.toString(36);st.runs[id]=byg(tur,s);
  A.write('runs',id);glem();aaben=id;toast('Turen er gemt');location.replace('#tur')}
 function kasser(){const t=tur;if(!t)return;glem();stopLyt();sov();location.replace('#loeb');toast('Turen er slettet',()=>{if(tur)return;tur=t;husk();location.hash='loebnu'})}
 /* kort hentes først, når der er brug for det */
@@ -71,7 +86,7 @@ const mini=r=>{const D=(r.line||[]).map(ud),P=D.flat();if(P.length<2)return'<svg
 const naar=r=>{const d=new Date(r.t0);return A.cap(fd(r.date,{weekday:'long',day:'numeric',month:'long',year:r.date.slice(0,4)===A.today().slice(0,4)?undefined:'numeric'}))+' kl. '+String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')};
 function tegnListe(){const X=alle().filter(([,r])=>r.type===slags),ro=A.RO(),t=A.today(),man=A.shift(t,-A.wdOf(t));
  $('ltype').innerHTML=Object.entries(SL).map(([k,s])=>`<button data-s="${k}" aria-pressed="${k===slags}">${s.n}</button>`).join('');
- $('lstart').hidden=$('lhint').hidden=ro;$('lstart').textContent=tur?'Tilbage til turen':`Start ${SL[slags].hver}`;$('lstart').className='main wide';
+ $('lstart').hidden=$('lhint').hidden=$('lhent').hidden=$('lvej').hidden=ro;$('lstart').textContent=tur?'Tilbage til turen':`Start ${SL[slags].hver}`;$('lstart').className='main wide';
  const U=[];for(let i=7;i>=0;i--){const m=A.shift(man,-7*i),e=A.shift(m,6),l=X.filter(([,r])=>r.date>=m&&r.date<=e);U.push([m,l.reduce((s,[,r])=>s+r.m,0),l.length])}
  const mx=Math.max(...U.map(u=>u[1]),1),nu=U[7];$('lstat').hidden=!X.length;$('ltom').hidden=!!X.length;$('ltom').textContent=ro?`Der er ingen ${SL[slags].hver}e endnu.`:`Når du har gemt din første ${SL[slags].hver}, ser du ruten, tempoet og kilometer pr. uge her.`;if(ro)$('ltom').textContent='Der er ingen gemte ture endnu.';
  if(X.length){$('lugeh').textContent=nu[2]?`${km(nu[1])} km i denne uge`:'Ingen ture i denne uge endnu';

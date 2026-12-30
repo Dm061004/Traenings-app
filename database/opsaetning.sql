@@ -103,3 +103,17 @@ do $$ begin
     grant execute on function public.log_ind(text, text), public.hent(text, text, bigint), public.gem(text, jsonb) to anon;
   end if; end $$;
 notify pgrst, 'reload schema';
+
+-- Tegninger af øvelserne (RepDB). Billederne ligger kun her og ikke i projektet, fordi licensen ikke tillader, at samlingen deles videre
+create table if not exists app.tegninger(id text primary key, a bytea not null, b bytea not null);
+alter table app.tegninger enable row level security;
+revoke all on app.tegninger from public, anon, authenticated;
+create or replace function public.tegning(n text, t text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  if app.hvem(n) is null then return jsonb_build_object('fejl', 'noegle'); end if;
+  return coalesce((select jsonb_build_object('a', translate(encode(a, 'base64'), E'\n', ''), 'b', translate(encode(b, 'base64'), E'\n', ''))
+    from app.tegninger where id = t), jsonb_build_object('fejl', 'mangler'));
+end $$;
+revoke all on function public.tegning(text, text) from public;
+grant execute on function public.tegning(text, text) to anon;

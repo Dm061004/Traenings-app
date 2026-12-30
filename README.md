@@ -5,7 +5,7 @@ Træningsapp på dansk til to profiler. Appen gemmer på telefonen og synkronise
 - `index.html`: appen
 - `synk.js`: gemmer lokalt, sender og henter ændringer
 - `loeb.js`, `loeb.css`: løb, gang og cykling med GPS
-- `tegning.js`: tegninger af øvelserne. [Exercise data by RepDB (repdb.co)](https://repdb.co). Billederne ligger i databasen, ikke her
+- `tegning.js`: tegninger af øvelserne. [Exercise data by RepDB (repdb.co)](https://repdb.co). Animationer © Gym visual, https://gymvisual.com/. Billederne ligger i databasen, ikke her
 - `ekstra.js`: sikkerhedskopi og tændt skærm under træning
 - `kort/`: Leaflet (BSD-2-Clause, `kort/LICENSE`). Kortet kommer fra OpenStreetMap
 - `stempel.py`: køres efter hver ændring, så telefonerne opdager den nye version

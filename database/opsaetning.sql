@@ -117,3 +117,16 @@ begin
 end $$;
 revoke all on function public.tegning(text, text) from public;
 grant execute on function public.tegning(text, text) to anon;
+
+-- Animationer af øvelserne (© Gym visual, https://gymvisual.com/, brugt med tilladelse). Ligger kun her og ikke i projektet
+create table if not exists app.animationer(id text primary key, g bytea not null);
+alter table app.animationer enable row level security;
+revoke all on app.animationer from public, anon, authenticated;
+create or replace function public.animation(n text, t text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+begin
+  if app.hvem(n) is null then return jsonb_build_object('fejl', 'noegle'); end if;
+  return coalesce((select jsonb_build_object('g', translate(encode(g, 'base64'), E'\n', '')) from app.animationer where id = t), jsonb_build_object('fejl', 'mangler'));
+end $$;
+revoke all on function public.animation(text, text) from public;
+grant execute on function public.animation(text, text) to anon;

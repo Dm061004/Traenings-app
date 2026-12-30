@@ -2,7 +2,7 @@
 <html lang="da"><head><meta charset="utf-8">
 <title>Min træningslog</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#a8d4f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#09090a" media="(prefers-color-scheme:dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Træning">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="ikon-180.png?v=2"><link rel="icon" href="ikon-192.png?v=2">
@@ -229,7 +229,7 @@ dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding
 #sy{font-size:14px;color:var(--mute);margin-left:10px}.ro #dock{display:none}
 #kode{border:0;border-radius:24px;padding:22px;width:min(92vw,380px);background:var(--bg);color:var(--ink)}#kode::backdrop{background:#0f1a2e88}#kode form{display:grid;gap:12px}#kode label{display:grid;gap:6px;font-weight:500}#kode input{min-height:52px;font-size:18px}#kode button{min-height:48px}#kfejl{color:light-dark(#a8321a,#ff9d85)}
 @supports(padding:env(safe-area-inset-top)){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}}
-</style></head><body>
+</style><link rel="stylesheet" href="loeb.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="cyl"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".25" stop-color="#fff" stop-opacity=".3"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient><linearGradient id="cylv" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><radialGradient id="disk" cx=".38" cy=".25" r=".95"><stop offset="0" stop-color="#ffdf73"/><stop offset=".5" stop-color="#ffc629"/><stop offset="1" stop-color="#eda800"/></radialGradient></defs></svg><main id="main">
 <div id="note" role="status"><span id="notet">Henter dine data …</span> <button id="retry" hidden>Prøv igen</button></div>
 <div id="whor" hidden><button class="who" id="who"><span class="av" id="wa"></span><span id="wname"></span><small>Skift</small></button><span id="sy" role="status"></span></div>
@@ -249,6 +249,9 @@ dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding
   <div id="saveas" class="gap card" hidden><h2>Gem dagen som fast træning</h2><p class="mute">Så kan du vælge den igen næste gang og følge den i Fremskridt.</p><form id="asform" class="row" style="margin:10px 0"><input id="asname" maxlength="40" placeholder="Navn, fx Upper" aria-label="Navn på træningen" autocomplete="off"><button class="main">Gem</button></form><div class="chips" id="assug"></div></div>
  </div>
 </section>
+<section id="v-loeb" class="w" hidden><h1>Løb og ture</h1><div id="ltype" class="chips" role="group" aria-label="Slags tur"></div><button id="lstart" class="main wide"></button><p id="lhint" class="mute">Hold appen åben med tændt skærm, mens du er i gang. GPS'en stopper, når telefonen låses.</p><p id="ltom" class="mute card gap2" hidden></p><div id="lstat" hidden><div class="card gap2"><h2 id="lugeh"></h2><div id="luge"></div></div><div class="facts" id="lfakta" style="margin:12px 0"></div></div><ul id="lliste" class="card l"></ul><button id="lflere" class="wide gap2" hidden>Vis flere</button></section>
+<section id="v-loebnu" hidden><div id="lkort" class="kort"><button id="lfind" hidden>Følg mig</button></div><div id="lpanel"><p id="lgps" role="status"></p><p id="lkm" class="num"><span id="lkmt">0,00</span><small>km</small></p><div id="ltal"><div><b class="num" id="ltid"></b><span>Tid</span></div><div><b class="num" id="ltem"></b><span id="ltemt"></span></div><div><b class="num" id="lsnit"></b><span id="lsnitt"></span></div></div><div id="lknap"></div><button id="lslet" class="link" hidden>Slet turen</button></div></section>
+<section id="v-tur" class="w" hidden><button id="tback" class="link" style="text-decoration:none">‹ Alle ture</button><h1 id="th"></h1><p id="tsub" class="mute" style="margin-top:4px"></p><div id="tkort" class="kort"></div><div class="facts" id="tfakta" style="margin:12px 0"></div><p id="tnote" class="mute" hidden></p><div id="tsplitw" class="card"><h2>Hver kilometer</h2><ul id="tsplit" style="margin-top:6px"></ul></div><button id="tslet" class="wide gap2">Slet turen</button></section>
 <section id="v-saet" hidden>
  <div><div class="w top">
   <div class="row"><button id="back" class="grow" style="text-align:start"></button><span id="pos" style="font-weight:500"></span><button id="swap" hidden></button><button id="who2"><span class="av" id="wa2" aria-hidden="true"></span></button></div>
@@ -295,7 +298,7 @@ dialog{border:0;border-radius:24px;background:var(--bg);color:var(--ink);padding
  <div id="enter"><div class="srow"><button id="save" disabled>Gem sæt</button><button id="nx2">›</button></div><div id="editrow" class="row" hidden><button id="del">Slet sæt</button><button id="cancel">Annuller</button></div></div>
  <div id="pause"><div id="ticks" aria-hidden="true"></div><div class="prow"><button id="rminus" aria-label="15 sekunder kortere pause">−15</button><button class="mid" id="mid"><span id="rlab"></span><span id="rest" class="num" role="timer">0:00</span></button><button id="rplus" aria-label="15 sekunder længere pause">+15</button><button id="rgo">Start</button><button id="rzero" aria-label="Nulstil pausen">↺</button></div></div>
 </div></div>
-<nav><a href="#log"><svg viewBox="0 0 24 24"><path d="M8 12h8M5 7v10M8 5v14M16 5v14M19 7v10M2 10v4M22 10v4"/></svg>Træn</a><a href="#program"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Program</a><a href="#fremskridt"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-5 4 3 5-7"/></svg>Fremskridt</a><a href="#historik"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/></svg>Historik</a></nav>
+<nav><a href="#log"><svg viewBox="0 0 24 24"><path d="M8 12h8M5 7v10M8 5v14M16 5v14M19 7v10M2 10v4M22 10v4"/></svg>Træn</a><a href="#loeb"><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.500"/><circle cx="18" cy="5" r="2.500"/><path d="M8.500 19H16a3.500 3.500 0 0 0 0-7H8a3.500 3.500 0 0 1 0-7h7.500"/></svg>Løb</a><a href="#program"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Program</a><a href="#fremskridt"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-5 4 3 5-7"/></svg>Fremskridt</a><a href="#historik"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/></svg>Historik</a></nav>
 <div id="toast" role="status" hidden><span></span><button hidden>Fortryd</button></div>
 <script>{
 /* to profiler. Danials data ligger, hvor de altid har ligget; Hammars i egne samlinger ved siden af */
@@ -316,7 +319,7 @@ const sum=(l,f)=>l.reduce((t,x)=>t+f(x),0),max=(l,f)=>Math.max(...l.map(f));
 const rm=s=>s.b<1?0:s.b===1?s.a:s.a*(1+s.b/30);
 const W=[['Anslået 1RM','kg',l=>max(l,rm)],['Tungeste sæt','kg',l=>max(l,s=>s.a)],['Samlet volumen','kg',l=>sum(l,s=>s.a*s.b)]];
 const M={stang:W,vaegt:W,krop:[['Flest i ét sæt','gentagelser',l=>max(l,s=>s.b)],['Gentagelser i alt','gentagelser',l=>sum(l,s=>s.b)],['Ekstra vægt','kg',l=>max(l,s=>s.a)]],cardio:[['Distance','km',l=>sum(l,s=>s.b)],['Tid','min',l=>sum(l,s=>s.a)],['Fart','km/t',l=>{const t=sum(l,s=>s.a);return t?sum(l,s=>s.b)/t*60:0}]]};
-const st={ex:{},days:{},programs:{},plans:{},body:{},prefs:{}},ok={ex:0,days:0,programs:0,plans:0,body:0,prefs:0};let sel={},pv='';
+const st={ex:{},days:{},programs:{},plans:{},body:{},prefs:{},runs:{}},ok={ex:0,days:0,programs:0,plans:0,body:0,prefs:0,runs:0};let sel={},pv='';
 let cur='',date='',a='',b='',edit=-1,we=-1,met=0,shown=30,hf='',restAt=0,started=false,ptr=[],refs=null;
 const live=()=>Object.entries(st.ex).filter(([,e])=>!e.hidden).sort((x,y)=>(x[1].order||0)-(y[1].order||0));
 const T=id=>TYPES[st.ex[id]?.type]?st.ex[id].type:'vaegt',name=id=>st.ex[id]?.name||'Slettet øvelse';
@@ -786,7 +789,8 @@ let view='log',intro=false;tick();setInterval(tick,1000);
 let init=false;
 /* skærmen vises, når appen åbnes, men ikke hvis profilen er brugt på enheden inden for 4 timer (midt i en træning) */
 const seen=()=>{try{return JSON.parse(localStorage.getItem('profil'))||{}}catch{return{}}},recent=()=>{const s=seen();return s.id===pid&&Date.now()-s.at<144e5},stamp=()=>{try{localStorage.setItem('profil',JSON.stringify({id:pid,at:Date.now()}))}catch{}};
-function askWho(){if(guest)return;if(dirty.size||busy.size)return toast('Det sidste er ikke gemt endnu. Prøv igen om lidt.');picking=true;document.body.classList.add('pick');document.body.classList.remove('cool');for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-hvem';$('whor').hidden=true;shownV='hvem';$('toast').hidden=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('main').scrollTop=0;note('');tick()}
+const paaTur=()=>window.LOEB?.tur()||'';
+function askWho(){if(guest)return;if(paaTur()&&!RO())return toast('Afslut turen, før du skifter profil.');if(dirty.size||busy.size)return toast('Det sidste er ikke gemt endnu. Prøv igen om lidt.');picking=true;document.body.classList.add('pick');document.body.classList.remove('cool');for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-hvem';$('whor').hidden=true;shownV='hvem';$('toast').hidden=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('main').scrollTop=0;note('');tick()}
 $('who').onclick=$('who2').onclick=askWho;setInterval(()=>{if(!picking&&!document.hidden)stamp()},6e4);
 function face(){const n=PROF[pid];for(const i of['wa','wa2']){$(i).textContent=n[0];$(i).className='av'+(pid==='danial'?'':' p2')}$('wname').textContent=n;$('who').setAttribute('aria-label',`${n}. Skift profil`);$('who2').setAttribute('aria-label',`${n}. Skift profil`)}
 function loadLocal(){mem=null;fp='';restAt=restAcc=0;rang=true;try{mem=JSON.parse(localStorage.getItem(LK('prog')));fp=localStorage.getItem(LK('fprog'))||'';const q=JSON.parse(localStorage.getItem(LK('rest')));if(q&&q.at>=0&&q.acc>=0&&(!q.at||Date.now()-q.at<36e5)){restAt=q.at;restAcc=q.acc}}catch{}}
@@ -803,7 +807,7 @@ $('kluk').onclick=()=>$('kode').close();$('kkig').onclick=()=>{$('kode').close()
 $('kf').onsubmit=async e=>{e.preventDefault();if($('kok').disabled)return;$('kok').disabled=true;const p=kp,f=await SYNK.logInd(p,$('kk').value);$('kok').disabled=false;if(f){$('kfejl').hidden=false;$('kfejl').textContent=f==='kode'?'Koden passer ikke. Prøv igen.':f==='vent'?'For mange forkerte forsøg. Vent 15 minutter.':'Der er ikke forbindelse. Første gang kræver net.';return}$('kode').close();SYNK.synk(p);if(picking)pickWho(p)};
 function pickWho(p){if(!PROF[p])return;if(!SYNK.kan(p)&&tom!==p)return askCode(p);tom='';setTimeout(drawSy);if(p===pid&&joined){enter();return draw()}
  /* alt fra den anden profil ryddes, før de nye data hentes */
- gen++;subs.forEach(u=>typeof u==='function'&&u());subs=[];keepEx=view==='saet'?cur:'';pid=p;for(const k in st){st[k]={};ok[k]=0;delete snaps[k]}
+ gen++;subs.forEach(u=>typeof u==='function'&&u());subs=[];keepEx=view==='saet'?cur:'';pid=p;LOEB.nulstil();for(const k in st){st[k]={};ok[k]=0;delete snaps[k]}
  sel={};pv='';cur='';date='';a=b='';edit=we=-1;met=0;shown=30;hf='';hm='';full='';shot='';noteFor='';wide=false;pick='';yr=+today().slice(0,4);uOff=-1;mOff=0;mMode=0;rng=0;rAll=false;rNow=1;evAll=false;party=false;toGraph=false;init=intro=started=false;for(const s of[openP,openE,openH,openM])s.clear();
  for(const i of['ntext','nn','pn','asname','kkg','gv','gby','kdate','gex','a','b'])$(i).value='';clearTimeout(tt);$('toast').hidden=true;loadLocal();enter();connect()}
 document.querySelector('.duo2').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pickWho(b.dataset.p)};
@@ -812,23 +816,26 @@ function connect(){joined=true;const g=gen;note('Henter dine data …');
  link().then(({db,id,g:gst,ro})=>{if(g!==gen)return clearTimeout(slow);if(gst!==guest)setGuest(gst);if(gst&&pid!=='hammar'){clearTimeout(slow);return pickWho('hammar')}
  if(ro){clearTimeout(slow);return note('Du kan ikke gemme endnu. Bed Danial om at give dig adgang som redaktør (Editor) i delingsmenuen, og åbn siden igen.')}
  if(!db||!id){clearTimeout(slow);return note('Databasen svarer ikke. Prøv igen om lidt.')}
- const base=pid+'/';refs={ex:db.collection(base+'exercises')};for(const k of['days','programs','plans','body','prefs'])refs[k]=db.collection(base+k);
- for(const k of['ex','days','programs','plans','body','prefs'])subs.push(refs[k].onSnapshot(s=>{if(g!==gen)return;snaps[k]=s.docs;apply(k);if(!s.metadata.fromCache)ok[k]=1;if(loaded()){clearTimeout(slow);if(!dirty.size)note('')}started=true;draw()},()=>{if(g!==gen)return;clearTimeout(slow);ok[k]=0;note('Forbindelsen til dine data blev afbrudt. Åbn siden igen.');draw()}))}).catch(()=>{conn=null;joined=false;clearTimeout(slow);if(g===gen)note('Dine data kan ikke hentes. Åbn siden igen.')})}
+ const base=pid+'/';refs={ex:db.collection(base+'exercises')};for(const k of['days','programs','plans','body','prefs','runs'])refs[k]=db.collection(base+k);
+ for(const k of['ex','days','programs','plans','body','prefs','runs'])subs.push(refs[k].onSnapshot(s=>{if(g!==gen)return;snaps[k]=s.docs;apply(k);if(!s.metadata.fromCache)ok[k]=1;if(loaded()){clearTimeout(slow);if(!dirty.size)note('')}started=true;draw()},()=>{if(g!==gen)return;clearTimeout(slow);ok[k]=0;note('Forbindelsen til dine data blev afbrudt. Åbn siden igen.');draw()}))}).catch(()=>{conn=null;joined=false;clearTimeout(slow);if(g===gen)note('Dine data kan ikke hentes. Åbn siden igen.')})}
 function draw(){if(!started||picking)return;if(loaded()&&!init){init=true;cur='';if(keepEx&&st.ex[keepEx]&&!st.ex[keepEx].hidden){cur=keepEx;prefill()}keepEx=''}const none=!live().length;if(none&&loaded())intro=true;
- const setup=['program','uge','oevelser'].includes(view),v=(none||intro)&&!setup&&view!=='historik'?'start':view;if(v==='start'&&!loaded())return;
+ const setup=['program','uge','oevelser'].includes(view),v=(none||intro)&&!setup&&!['historik','loeb','loebnu','tur'].includes(view)?'start':view;if(v==='start'&&!loaded())return;
  for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+v;
- const prg=['fremskridt','muskler','maal','krop'].includes(view),tab=['saet','faerdig'].includes(view)?'log':view==='ugen'?'historik':prg?'fremskridt':setup?'program':view;document.querySelectorAll('nav a').forEach(x=>x.hash==='#'+tab?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ const prg=['fremskridt','muskler','maal','krop'].includes(view),tab=['saet','faerdig'].includes(view)?'log':view==='ugen'?'historik':view==='tur'||view==='loebnu'?'loeb':prg?'fremskridt':setup?'program':view;document.querySelectorAll('nav a').forEach(x=>x.hash==='#'+tab?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
  if(setup||prg)document.querySelectorAll(prg?'.seg2':'.seg:not(.seg2)').forEach(e=>e.innerHTML=(prg?[['fremskridt','Udvikling'],['muskler','Muskler'],['maal','Mål'],['krop','Krop']]:[['program','Træninger'],['uge','Uge'],['oevelser','Øvelser']]).map(([h,n])=>`<a href="#${h}" ${h===view?'aria-current="page"':''}>${n}</a>`).join(''));
  $('go').disabled=none;drawCat();shownV=v;$('whor').hidden=v==='saet';if(v!=='log')menu(false);if(!none&&['log','saet','fremskridt','maal'].includes(v))ensure();
- if(v==='log')drawDay();if(v==='saet')drawSet();if(v==='fremskridt'){$('rng').before($('plot'));drawProg()}if(v==='krop'){$('kplot').append($('plot'));drawKrop()}if(v==='program')drawProgs();if(v==='uge')drawPlan();if(v==='maal')drawGoals();if(v==='ugen')drawUge2();if(v==='faerdig')drawEnd();if(v==='muskler')drawMus();if(v==='historik')drawHist();if(v==='oevelser')drawEx();tick()}
+ if(v==='log')drawDay();if(v==='saet')drawSet();if(v==='fremskridt'){$('rng').before($('plot'));drawProg()}if(v==='krop'){$('kplot').append($('plot'));drawKrop()}if(v==='program')drawProgs();if(v==='uge')drawPlan();if(v==='maal')drawGoals();if(v==='ugen')drawUge2();if(v==='faerdig')drawEnd();if(v==='muskler')drawMus();if(v==='historik')drawHist();if(v==='oevelser')drawEx();LOEB.tegn(v);tick()}
 $('go').onclick=()=>{intro=false;draw();$('main').scrollTop=0};
-const route=()=>{const h=location.hash.slice(1);view=h==='ugeplan'?'program':['log','saet','program','uge','fremskridt','historik','oevelser','muskler','krop','maal','ugen','faerdig'].includes(h)?h:'log';if(live().length&&view!=='log')intro=false;draw();$('main').scrollTop=0;if(toGraph&&view==='fremskridt')seeGraph();toGraph=false};
-addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!guest&&!picking&&!recent()&&!RO())askWho();else draw()});
+const route=()=>{const h=location.hash.slice(1);view=h==='ugeplan'?'program':['log','saet','program','uge','fremskridt','historik','oevelser','muskler','krop','maal','ugen','faerdig','loeb','loebnu','tur'].includes(h)?h:'log';if(live().length&&view!=='log')intro=false;draw();$('main').scrollTop=0;if(toGraph&&view==='fremskridt')seeGraph();toGraph=false};
+addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!guest&&!picking&&!recent()&&!RO()&&!paaTur())askWho();else draw()});
 function start(h={}){pid=PROF[h.pid]?h.pid:PROF[seen().id]?seen().id:'danial';loadLocal();
  if(h.cur){init=true;({cur,date,a,b,met}=h);sel=h.sel||{};pv=h.pv||'';noteFor=h.noteFor||'';$('ntext').value=h.nx||'';edit=h.edit??-1;we=h.we??-1;$('a').value=a;$('b').value=b}$('gv').value=h.gv||'';$('gby').value=h.gd||'';$('nn').value=h.nn||'';$('pn').value=h.pn||'';$('asname').value=h.as||'';$('nt').value=h.nt||'stang';route();
  if(wasGuest()){pid='hammar';loadLocal();setGuest(true);enter();connect()}
+ else if(paaTur()&&SYNK.kan(paaTur())){if(pid!==paaTur()){pid=paaTur();loadLocal()}enter();connect();drawSy();location.hash='loebnu'}
  else if((PROF[h.pid]||recent())&&SYNK.kan(pid)){enter();connect();drawSy()}
  else askWho()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pid:picking?'':pid,gv:$('gv').value,gd:$('gby').value,cur,date,a,b,met,edit,we,sel,pv,pn:$('pn').value,as:$('asname').value,noteFor,nx:$('ntext').value,nn:$('nn').value,nt:$('nt').value}));
-if(!SYNK.klar())note('Databasen er ikke sat op endnu.');else if(hot?.ready)hot.ready(d=>start(d||{}));else start(hot?.data||{});
+window.APP={$,esc,nf,fd,D,iso,today,shift,cap,wdOf,toast,st,write,draw,loaded,ready,RO,pid:()=>pid};
+const sc=document.createElement('script');sc.src='loeb.js';sc.onload=()=>{
+if(!SYNK.klar())note('Databasen er ikke sat op endnu.');else if(hot?.ready)hot.ready(d=>start(d||{}));else start(hot?.data||{})};document.body.append(sc);
 }</script></body></html>

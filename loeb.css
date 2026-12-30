@@ -1,0 +1,22 @@
+/* løb, gang og cykling */
+nav{grid-template-columns:repeat(5,minmax(0,1fr));width:min(calc(100% - 16px),480px)}nav a{letter-spacing:-.01em}
+#v-loeb h1{margin-bottom:12px}#ltype{margin-bottom:14px}#ltype button,#lslags button{min-height:44px}
+#lstart{min-height:62px;font-size:20px}#lhint{font-size:14px;margin:10px 4px 0;text-align:center}
+#luge{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;height:138px;margin-top:14px}#luge div{display:flex;flex-direction:column;justify-content:end;text-align:center;font-size:12.5px;color:var(--mute);line-height:1.5}#luge i{display:block;background:var(--m2);border-radius:5px 5px 0 0;min-height:2px}#luge b{color:var(--ink);font-weight:600;font-size:13px}#luge .nul i{background:var(--mb)}
+#lliste button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;border-radius:8px;padding:11px 0;text-align:start;font-weight:400}#lliste b{display:block;font-size:17px;font-weight:600;line-height:1.25}#lliste small{font-size:14px;color:var(--mute)}#lliste .num{font-size:18px;white-space:nowrap}#lliste li+li{border-top:1px solid var(--line)}
+.rute{width:52px;height:52px;border-radius:14px;background:var(--soft);display:block}.rute path{fill:none;stroke:var(--rail);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}@media(prefers-color-scheme:dark){.rute path{stroke:var(--sun)}}
+.kort{position:relative;z-index:0;background:var(--soft);border-radius:20px;overflow:hidden;font:13px Outfit,system-ui,sans-serif}.kort button,.kort a{min-height:0}.kort .leaflet-control-attribution{font-size:11px;background:light-dark(#ffffffd9,#141416d9);color:var(--ink)}.kort .leaflet-control-attribution a{color:inherit}
+.kort .leaflet-control-zoom{border:0}.kort .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:22px;background:var(--bg);color:var(--ink);border-color:var(--line)}.kort .leaflet-bar a:first-child{border-radius:14px 14px 0 0}.kort .leaflet-bar a:last-child{border-radius:0 0 14px 14px}
+@media(prefers-color-scheme:dark){.kort .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.88) saturate(.6)}}
+#tkort{height:min(46dvh,400px);margin-top:14px}#tsplit li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0}#tsplit .bar{border-radius:6px}#tsplit .bar i{background:var(--m2);border-radius:6px}#tsplit .num{font-size:17px;font-variant-numeric:tabular-nums}
+#tnote{font-size:14px;margin:0 4px 16px}
+/* mens turen er i gang */
+body.lober nav,body.lober #dock,body.lober #whor{display:none!important}
+#v-loebnu{height:100%;display:grid;grid-template-rows:minmax(140px,1fr) auto}#v-loebnu .kort{border-radius:0}#lfind{position:absolute;z-index:500;right:12px;bottom:26px;min-height:44px!important;background:var(--bg);border-color:var(--line);border-radius:99px;box-shadow:0 2px 10px #0003}
+#lpanel{background:var(--bg);border-radius:24px 24px 0 0;margin-top:-18px;position:relative;z-index:1;padding:14px 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 -4px 20px #0f1a2e1f}#lpanel>*{max-width:560px;margin-inline:auto}
+#lgps{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;min-height:22px;text-align:center}#lgps::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--mute)}#lgps.god::before{background:#1f9d57}#lgps.svag::before{background:var(--m2)}#lgps.fejl::before{background:var(--red)}
+#lkm{text-align:center;font-size:clamp(64px,22vw,96px);line-height:1;font-variant-numeric:tabular-nums;margin-top:4px}#lkm small{font-size:.28em;font-weight:500;margin-left:.2em;letter-spacing:0;color:var(--mute)}
+#ltal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin-block:10px 16px}#ltal .num{font-size:clamp(23px,7vw,30px);font-variant-numeric:tabular-nums;display:block}#ltal span{font-size:14px;color:var(--mute)}
+#lknap{display:grid;grid-template-columns:1fr 1fr;gap:10px}#lknap button{min-height:60px;font-size:18px;border-radius:99px}#lknap .hel{grid-column:1/-1}#lknap .gul{background:var(--sun);border-color:var(--sun);color:#171614}
+#lslet{display:block;margin:10px auto 0!important}
+@media(max-height:660px){#lkm{font-size:58px}#ltal{margin-block:6px 10px}#lknap button{min-height:52px}}

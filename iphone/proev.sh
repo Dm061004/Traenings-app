@@ -15,6 +15,7 @@ xcrun simctl launch "$D" com.apple.Preferences; sleep 5; b=$(T); sleep 40; c=$(T
 xcrun simctl io "$D" screenshot proeve/2.png
 xcrun simctl launch "$D" "$ID"; sleep 12; d=$(T); echo "fremme igen: $d"
 xcrun simctl terminate "$D" "$ID"; xcrun simctl launch "$D" "$ID"; sleep 20; e=$(T); echo "lukket og åbnet: $e"
-cat "$F/Documents/proeve.txt" | tee proeve/log.txt; cat "$F"/Library/Application\ Support/ture/*.csv | head -5
+tail -12 "$F/Documents/proeve.txt"; cat "$F"/Library/Application\ Support/ture/*.csv | head -5
+sips -s format jpeg -s formatOptions 45 -Z 700 proeve/1.png --out proeve/1.jpg >/dev/null; echo "BILLEDE:$(base64 -i proeve/1.jpg | tr -d "\n")"
 ls "$F"/Library/Application\ Support/ture | wc -l
 [ "$a" -gt 10 ] && [ $((c-b)) -gt 30 ] && [ "$e" -gt "$d" ] && [ "$d" -ge "$c" ]

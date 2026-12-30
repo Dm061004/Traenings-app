@@ -18,3 +18,7 @@ Koder sættes i Supabase under SQL Editor (mindst 8 tegn), aldrig i en fil her:
     select app.saet_kode('hammar', 'skriv Hammars kode her');
 
 Muskelfigurerne kommer fra body-highlighter (MIT, licens i `index.html`). Skrifttypen Outfit er under OFL (`font/OFL.txt`).
+
+## iPhone-app
+
+`iphone/` er en lille iPhone-app, der viser hjemmesiden og måler ruten med låst telefon. GitHub bygger den ved ændringer i mappen og lægger `Traening.ipa` under Releases. Ændringer i selve træningsappen kræver ikke en ny fil.

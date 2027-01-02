@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Library, type Asset, type Framing, type Header, type Sex } from './asset'
 import { paintMuscles, paintSpot } from './paint'
+import { read, worst, type Measure, type Worst } from './maal'
 import { Skin, type Weights } from './skin'
 
 export { Library, readClip } from './asset'
@@ -26,6 +27,17 @@ export interface PlayerOptions {
   onFrame?: (frame: number) => void
   /** A click on the body: 1 is the first muscle, 0 is none. */
   onMuscle?: (muscle: number) => void
+  /** Målet på kroppen i lærredets punkter, eller null når der ikke er noget at vise. */
+  onMeasure?: (m: Drawn | null) => void
+  /** Et tryk på kroppen under Find fejlen. */
+  onGuess?: (right: boolean) => void
+}
+
+export interface Drawn {
+  value: number
+  unit: string
+  lines: [number, number][][]
+  arc: [number, number][]
 }
 
 const FOV = 6
@@ -78,6 +90,9 @@ export class ExercisePlayer {
   private mistake: Mistake | null = null
   private wrong = false
   private mix = 1
+  private measure: (Measure & Worst) | null = null
+  private settle = 0
+  private quiz: Mistake | null = null
   speed = 1
 
   constructor(
@@ -197,6 +212,8 @@ export class ExercisePlayer {
     this.weights = { good: 1 }
     this.change = this.move = this.mistake = null
     this.wrong = false
+    this.measure = this.quiz = null
+    this.settle = 0
     this.opacity = opacity
     this.tones = null
     this.home = this.view(clip.header.camera)
@@ -254,6 +271,7 @@ export class ExercisePlayer {
   compare(mistake: Mistake | null, wrong = true) {
     if (!this.loaded) return
     const place = mistake?.id !== this.mistake?.id
+    this.measure = this.quiz = null
     this.mistake = mistake
     this.wrong = Boolean(mistake) && wrong
     this.mix = this.wrong ? 0 : 1
@@ -276,11 +294,42 @@ export class ExercisePlayer {
     this.wake()
   }
 
+  /** Mål den valgte fejl. Svarer med tallene for forkert og rigtigt, hvor forskellen er størst. */
+  measureBy(m: Measure | null) {
+    this.measure = null
+    if (m && this.loaded && this.mistake) {
+      this.measure = { ...m, ...worst(this.loaded.skin, this.mistake.id, m) }
+      this.settle = 1.2
+    }
+    this.wake()
+    return this.measure as Worst | null
+  }
+
+  /** Find fejlen: vis en fejl uden at røbe hvor. Et tryk på kroppen svarer i onGuess. */
+  ask(mistake: Mistake) {
+    if (!this.loaded || !this.home) return
+    this.compare(null)
+    this.change = this.move = null
+    this.quiz = mistake
+    this.controls.autoRotate = false
+    this.weights = { [mistake.id]: 1 }
+    const from = this.loaded.skin.clip.header.guides?.[mistake.id]?.from
+    this.draw()
+    // Kun kroppen i billedet, ikke hele maskinen, så den er stor nok at trykke på.
+    const ball = new THREE.Box3().setFromArray(this.loaded.skin.points).getBoundingSphere(new THREE.Sphere())
+    const size = Math.max(1.5, ball.radius * 2.15)
+    const close = this.view({ center: ball.center.toArray(), from: from ?? this.home.from.toArray(), height: size, width: size } as Framing)
+    this.look(close.distance < this.home.distance ? close : { ...this.home, from: close.from })
+    this.repaint()
+    this.wake()
+  }
+
   /** Mellem fejlen (0) og den rigtige udførelse (1). */
   blend(t: number) {
     if (!this.mistake) return
     this.change = null
     this.mix = Math.min(1, Math.max(0, t))
+    if (this.measure) this.settle = 1.2
     this.wrong = this.mix < 1
     this.weights = this.mix === 1 ? { good: 1 } : this.mix === 0 ? { [this.mistake.id]: 1 } : { [this.mistake.id]: 1 - this.mix, good: this.mix }
     this.draw()
@@ -368,7 +417,7 @@ export class ExercisePlayer {
       })
     } else {
       const { r, g, b } = this.accent
-      const w = paintMuscles(skin, this.tones ?? this.opacity.map((o) => [r, g, b, 0.35 + 0.65 * o]), this.tones ? 2 : 5)
+      const w = paintMuscles(skin, this.tones ?? this.opacity.map((o) => [r, g, b, this.quiz ? 0 : 0.35 + 0.65 * o]), this.tones ? 2 : 5)
       skin.weld.forEach((id, i) => tone.setXYZW(i, w[4 * id], w[4 * id + 1], w[4 * id + 2], w[4 * id + 3]))
     }
     tone.needsUpdate = true
@@ -441,15 +490,39 @@ export class ExercisePlayer {
       if (this.running) {
         const before = this.frame
         const rush = this.loaded.skin.rushes ? (this.weights.tempo ?? 0) : 0
-        this.clock = (this.clock + dt * this.fps * this.speed * (1 + rush)) % this.frames
+        if (this.settle > 0 && this.measure) {
+          // Bliv et øjeblik dér, hvor fejlen ses bedst.
+          this.settle -= dt
+          let way = (this.measure.frame - this.clock + this.frames) % this.frames
+          if (way > this.frames / 2) way -= this.frames
+          this.clock = (this.clock + way * (1 - Math.exp(-dt * 8)) + this.frames) % this.frames
+        } else this.clock = (this.clock + dt * this.fps * this.speed * (1 + rush)) % this.frames
         stale ||= before !== this.frame
       }
       if (stale) this.draw()
       if (this.running && !this.mistake && !this.move && !this.spin) this.controls.update(dt)
     }
     this.renderer.render(this.scene, this.camera)
+    this.report()
     if (this.loaded && (this.running || this.change || this.move || this.spin)) this.wake()
     else this.last = 0
+  }
+
+  private report() {
+    const tell = this.options.onMeasure
+    if (!tell) return
+    const m = this.measure
+    if (!m || !this.loaded || this.move) return tell(null)
+    const { skin } = this.loaded
+    const good = skin.marks(this.frame)
+    const r = read(m, skin.marks(this.frame, this.weights), good, m.side)
+    if ((m.kind === 'off' || m.kind === 'neck') && r.value < 0.12 * m.was) return tell(null)
+    const { clientWidth: w, clientHeight: h } = this.canvas
+    const flat = (p: THREE.Vector3): [number, number] => {
+      const q = p.clone().project(this.camera)
+      return [((q.x + 1) / 2) * w, ((1 - q.y) / 2) * h]
+    }
+    tell({ value: r.value, unit: r.unit, lines: r.lines.map((l) => l.map(flat)), arc: r.arc.map(flat) })
   }
 
   private view({ center, from, height, width }: Framing): View {
@@ -491,7 +564,7 @@ export class ExercisePlayer {
   }
 
   private pick(event: PointerEvent) {
-    if (!this.loaded || !this.options.onMuscle) return
+    if (!this.loaded || !(this.options.onMuscle || this.quiz)) return
     const box = this.canvas.getBoundingClientRect()
     const ray = new THREE.Raycaster()
     ray.setFromCamera(
@@ -502,6 +575,7 @@ export class ExercisePlayer {
     const [a, b, c, hit] = [0, 0, 0, 0].map(() => new THREE.Vector3())
     let nearest = Infinity
     let muscle = 0
+    let touched = -1
     let start = 0
     clip.header.counts.forEach((size, group) => {
       for (let i = start; i < start + size; i += 3) {
@@ -513,11 +587,18 @@ export class ExercisePlayer {
         if (distance < nearest) {
           nearest = distance
           muscle = group
+          touched = triangles[i]
         }
       }
       start += size
     })
-    this.options.onMuscle(muscle)
+    if (this.quiz) {
+      if (touched < 0) return
+      const near = paintSpot(this.loaded.skin, this.quiz.region, 0.2)
+      this.options.onGuess?.(Boolean(near && near[touched] > 0))
+      return
+    }
+    this.options.onMuscle?.(muscle)
   }
 }
 

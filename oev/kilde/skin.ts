@@ -117,6 +117,7 @@ export class Skin {
   private readonly bones: Uint8Array
   private readonly bind: Float32Array
   private readonly arm: Uint8Array
+  private readonly seams = new Map<string, Vector3>()
   private readonly rest: Float32Array
   private readonly real: Float64Array
   private readonly dual: Float64Array
@@ -209,6 +210,12 @@ export class Skin {
   }
 
   pose(frame: number, weights: Weights = { good: 1 }) {
+    this.place(frame, weights)
+    this.bend()
+    this.shade()
+  }
+
+  private place(frame: number, weights: Weights) {
     const { joints, now, ends, places } = this
     const n = joints.length
     now.fill(0)
@@ -268,8 +275,66 @@ export class Skin {
         }
       }
     }
-    this.bend()
-    this.shade()
+  }
+
+  private joint(name: string) {
+    return this.joints.findIndex((j) => j.name === name)
+  }
+
+  /** Midten af huden, hvor to knogler mødes, i hvilestilling. */
+  private seam(a: string, b: string) {
+    const key = a + b
+    let at = this.seams.get(key)
+    if (at) return at
+    at = new Vector3()
+    const [i, j] = [this.joint(a), this.joint(b)]
+    let sum = 0
+    for (let v = 0, c = 0; v < this.spans.length; v++) {
+      let p = 0
+      let q = 0
+      for (let s = 0; s < this.spans[v]; s++, c++) {
+        if (this.bones[c] === i) p = this.bind[4 * c + 3]
+        if (this.bones[c] === j) q = this.bind[4 * c + 3]
+      }
+      if (p * q < 0.1) continue
+      at.addScaledVector(va.fromArray(this.rest, 3 * v), p * q)
+      sum += p * q
+    }
+    at.divideScalar(sum || 1)
+    this.seams.set(key, at)
+    return at
+  }
+
+  /** Led og retninger til mål på kroppen. Rører ikke ved den viste stilling. */
+  marks(frame: number, weights: Weights = { good: 1 }) {
+    const keep = [this.now.slice(), this.ends.slice(), this.places.slice(), this.bar.clone()] as const
+    this.place(frame, weights)
+    const on = (bone: string, p: Vector3) => apply(this.now, 12 * this.joint(bone), p, new Vector3())
+    const both = (f: (s: string) => Vector3) => [f('L'), f('R')]
+    const turn = (bone: string) => rotation(this.now, 12 * this.joint(bone), new Quaternion())
+    const up = (bone: string) => new Vector3(0, 1, 0).applyQuaternion(turn(bone))
+    const pivot = (bone: string) => on(bone, this.joints[this.joint(bone)].pivot!)
+    const chest = this.seam('chest', 'head').clone().add(new Vector3(0, -0.2, 0.05))
+    const out = {
+      shoulder: both((s) => pivot('upper' + s)),
+      elbow: both((s) => pivot('fore0' + s)),
+      wrist: both((s) => on('fore2' + s, this.seam('fore2' + s, 'grip' + s))),
+      hand: both((s) => { const k = 12 * this.joint('grip' + s); return new Vector3(this.now[k + 3], this.now[k + 7], this.now[k + 11]) }),
+      hip: both((s) => on('pelvis', this.seam('pelvis', 'thigh' + s))),
+      knee: both((s) => on('thigh' + s, this.seam('thigh' + s, 'shin' + s))),
+      heel: both((s) => on('foot' + s, this.seam('shin' + s, 'foot' + s))),
+      neck: on('chest', this.seam('chest', 'head')),
+      chest: on('chest', chest),
+      chestUp: up('chest'),
+      pelvisUp: up('pelvis'),
+      headUp: up('head'),
+      chestTurn: turn('chest'),
+    }
+    this.now.set(keep[0])
+    this.ends.set(keep[1])
+    this.places.set(keep[2])
+    this.bar.copy(keep[3])
+    return out
   }
 
   /** Where a hand holds its dumbbell. */

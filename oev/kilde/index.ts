@@ -77,6 +77,7 @@ export class ExercisePlayer {
   private tones: number[][] | null = null
   private mistake: Mistake | null = null
   private wrong = false
+  private mix = 1
   speed = 1
 
   constructor(
@@ -255,6 +256,7 @@ export class ExercisePlayer {
     const place = mistake?.id !== this.mistake?.id
     this.mistake = mistake
     this.wrong = Boolean(mistake) && wrong
+    this.mix = this.wrong ? 0 : 1
     const to = this.wrong ? mistake!.id : 'good'
     if (still()) {
       this.change = null
@@ -270,6 +272,18 @@ export class ExercisePlayer {
       const view = guide ? this.view(guide) : this.home
       if (view) this.go(view)
     }
+    this.repaint()
+    this.wake()
+  }
+
+  /** Mellem fejlen (0) og den rigtige udførelse (1). */
+  blend(t: number) {
+    if (!this.mistake) return
+    this.change = null
+    this.mix = Math.min(1, Math.max(0, t))
+    this.wrong = this.mix < 1
+    this.weights = this.mix === 1 ? { good: 1 } : this.mix === 0 ? { [this.mistake.id]: 1 } : { [this.mistake.id]: 1 - this.mix, good: this.mix }
+    this.draw()
     this.repaint()
     this.wake()
   }
@@ -347,7 +361,7 @@ export class ExercisePlayer {
     const spot = this.mistake && radius ? paintSpot(skin, this.mistake.region, radius) : null
     const tone = body.getAttribute('tone') as THREE.BufferAttribute
     if (spot) {
-      const c = new THREE.Color(this.wrong ? BAD : GOOD)
+      const c = new THREE.Color(BAD).lerp(new THREE.Color(GOOD), this.mix)
       skin.weld.forEach((id, i) => {
         const a = Math.min(1, 1.2 * spot[id])
         tone.setXYZW(i, c.r * a, c.g * a, c.b * a, a)
